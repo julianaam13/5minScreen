@@ -4,6 +4,8 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Path
+import retrofit2.http.Query
 
 // Interface Retrofit: cada função = um pedido HTTP
 interface TmdbService {
@@ -17,6 +19,10 @@ interface TmdbService {
 
     @GET("movie/upcoming")
     suspend fun brevemente(): FilmesResponse
+
+    // append_to_response=credits pede o elenco no mesmo pedido (1 pedido em vez de 2)
+    @GET("movie/{id}")
+    suspend fun detalhe(@Path("id") id: Int, @Query("append_to_response") extra: String): FilmeDetalheApi
 }
 
 // Cria o Retrofit UMA só vez e reaproveita-o

@@ -9,3 +9,7 @@ sealed class Destination(val route: String, val icon: Int, val title: String) { 
         val toList = listOf(Home, Search, Activity, Profile)  // lista que a barra percorre para desenhar os botões
     }
 }
+
+// rota do ecrã de detalhe (fora da barra inf). {filmeId} é o argumento da rota
+const val ROTA_DETALHE = "detalhe/{filmeId}"
+fun rotaDetalhe(id: Int) = "detalhe/$id" // rotaDetalhe(155) -> "detalhe/155"

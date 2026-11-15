@@ -80,5 +80,4 @@ dependencies {
 
     // ViewModel em Compose (função viewModel())
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
-
 }

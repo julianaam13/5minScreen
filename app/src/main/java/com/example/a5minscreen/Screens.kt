@@ -1,6 +1,7 @@
 package com.example.a5minscreen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -50,7 +51,7 @@ fun FilmeApi.paraMovie() = Movie(
 
 // HOME SCREEN
 @Composable
-fun HomeScreen(vm: HomeViewModel = viewModel()) {                      // viewModel() cria (ou reutiliza) o HomeViewModel
+fun HomeScreen(vm: HomeViewModel = viewModel(), aoAbrirFilme: (Int) -> Unit = {}) {                      // viewModel() cria (ou reutiliza) o HomeViewModel
     val populares by vm.populares.collectAsState()                      // observa o estado: quando muda, o ecrã redesenha-se
     val melhores by vm.melhores.collectAsState()
     val emCartaz by vm.emCartaz.collectAsState()
@@ -103,7 +104,8 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {                      // viewMo
                 MovieSection(
                     title = "Filmes Populares",
                     estado = populares,
-                    aoTentarDeNovo = vm::recarregar
+                    aoTentarDeNovo = vm::recarregar,
+                    aoAbrirFilme = aoAbrirFilme
                 )
             }
 
@@ -112,7 +114,8 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {                      // viewMo
                 MovieSection(
                     title = "Melhor Classificados",
                     estado = melhores,
-                    aoTentarDeNovo = vm::recarregar
+                    aoTentarDeNovo = vm::recarregar,
+                    aoAbrirFilme = aoAbrirFilme
                 )
             }
 
@@ -121,7 +124,8 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {                      // viewMo
                 MovieSection(
                     title = "Em Cartaz",
                     estado = emCartaz,
-                    aoTentarDeNovo = vm::recarregar
+                    aoTentarDeNovo = vm::recarregar,
+                    aoAbrirFilme = aoAbrirFilme
                 )
             }
 
@@ -130,7 +134,8 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {                      // viewMo
                 MovieSection(
                     title = "Brevemente",
                     estado = brevemente,
-                    aoTentarDeNovo = vm::recarregar
+                    aoTentarDeNovo = vm::recarregar,
+                    aoAbrirFilme = aoAbrirFilme
                 )
             }
 
@@ -143,7 +148,8 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {                      // viewMo
 fun MovieSection(
     title: String,
     estado: Estado<List<FilmeApi>>,
-    aoTentarDeNovo: () -> Unit
+    aoTentarDeNovo: () -> Unit,
+    aoAbrirFilme: (Int) -> Unit
 ) {
 
     Column(
@@ -183,7 +189,12 @@ fun MovieSection(
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(estado.dados) { filme -> MovieCard(filme.paraMovie()) }
+                items(estado.dados) { filme ->
+                    MovieCard(
+                        movie = filme.paraMovie(),
+                        onClick = { aoAbrirFilme(filme.id) }
+                    )
+                }
             }
         }
     }
@@ -191,13 +202,15 @@ fun MovieSection(
 
 // CARTAZ DE FILME
 @Composable
-fun MovieCard(movie: Movie) {
+fun MovieCard(movie: Movie, onClick: () -> Unit = {}) {
 
     Column(
-        modifier = Modifier.width(125.dp)
+        modifier = Modifier
+            .width(125.dp)
+            .clickable { onClick() }
     ) {
 
-        // Poster
+        // Cartaz
         AsyncImage(
             model = movie.posterUrl,
             contentDescription = movie.title,

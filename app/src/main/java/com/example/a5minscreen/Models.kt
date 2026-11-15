@@ -24,3 +24,29 @@ data class FilmeApi(
 
 // A resposta completa de uma lista: o JSON tem "results": [ {filme}, {filme}, ... ]
 data class FilmesResponse(val results: List<FilmeApi>)
+
+// GET movie/{id}?append_to_response=credits devolve o filme COM o elenco e a equipa
+data class GeneroApi(val id: Int, val name: String) // ex.: 28 -> "Ação"
+data class PessoaElencoApi( // um ator do cast
+    val id: Int,
+    val name: String, // nome do ator
+    val character: String?, // personagem que interpreta
+    @SerializedName("profile_path") val profilePath: String? // foto
+)
+data class EquipaApi(val name: String, val job: String?) // equipa técnica
+data class CreditosApi(val cast: List<PessoaElencoApi>?, val crew: List<EquipaApi>?)
+
+data class FilmeDetalheApi( // o filme com toda a informação
+    val id: Int,
+    val title: String,
+    val overview: String?, // sinopse
+    val tagline: String?, // frase de marketing
+    val runtime: Int?, // duração em minutos
+    @SerializedName("poster_path") val posterPath: String?,
+    @SerializedName("backdrop_path") val backdropPath: String?,
+    @SerializedName("release_date") val releaseDate: String?,
+    @SerializedName("vote_average") val voteAverage: Double?,
+    @SerializedName("vote_count") val voteCount: Int?,
+    val genres: List<GeneroApi>?, // lista de géneros
+    val credits: CreditosApi? // cast e equipa (por causa do append_to_response)
+)

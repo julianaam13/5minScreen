@@ -5,12 +5,11 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
-import java.io.IOException
 
 // ViewModel da Home: vai buscar os filmes à TMDB e guarda-os. Sobrevive a rotações do ecrã.
 class HomeViewModel : ViewModel() {
-    private val api = TmdbApi.service                             // o Retrofit criado no TmdbService.kt
+    private val api =
+        TmdbApi.service                             // o Retrofit criado no TmdbService.kt
 
     // Cada secção da Home tem o seu estado (começa em "A carregar")
     val populares = MutableStateFlow<Estado<List<FilmeApi>>>(Estado.Carregando)
@@ -18,7 +17,9 @@ class HomeViewModel : ViewModel() {
     val emCartaz = MutableStateFlow<Estado<List<FilmeApi>>>(Estado.Carregando)
     val brevemente = MutableStateFlow<Estado<List<FilmeApi>>>(Estado.Carregando)
 
-    init { recarregar() }       // ao criar o ViewModel, já pede os dados
+    init {
+        recarregar()
+    }       // ao criar o ViewModel, já pede os dados
 
     fun recarregar() {                                     // também é chamada pelo botão "Tentar de novo"
         carregar(populares) { api.populares().results }     // GET movie/popular  -> lista de filmes
@@ -40,11 +41,5 @@ class HomeViewModel : ViewModel() {
             }
             destino.value = resultado                             // a UI atualiza sozinha
         }
-    }
-
-    private fun mensagemDeErro(e: Exception): String = when (e) {
-        is HttpException -> if (e.code() == 401) "API key inválida (401). Confirma a Constants.API_KEY." else "Erro do servidor (${e.code()})."
-        is IOException -> "Sem ligação à internet."
-        else -> "Ocorreu um erro: ${e.message}"
     }
 }

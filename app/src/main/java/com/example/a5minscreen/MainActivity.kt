@@ -24,6 +24,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.navArgument
+import androidx.navigation.NavType
 
 class MainActivity : ComponentActivity() {                   // a Activity: ponto de entrada da app
     override fun onCreate(savedInstanceState: Bundle?) {     // corre quando a app abre
@@ -39,8 +41,11 @@ class MainActivity : ComponentActivity() {                   // a Activity: pont
 @Composable
 fun MainProgram() {
     val navController = rememberNavController()
+
     Scaffold(
-        bottomBar = { BottomNavigationBar(navController, Destination.toList) }
+        bottomBar = {
+            BottomNavigationBar(navController, Destination.toList)
+        }
     ) { padding ->
         Box(Modifier.padding(padding)) {
             AppNavigation(navController)
@@ -50,30 +55,80 @@ fun MainProgram() {
 
 @Composable
 fun AppNavigation(navController: NavHostController) {
-    NavHost(navController, startDestination = Destination.Home.route) {   // começa na Home
-        composable(Destination.Home.route)     { HomeScreen() }           // rota "home" → HomeScreen
-        composable(Destination.Search.route)   { SearchScreen() }
-        composable(Destination.Activity.route) { ActivityScreen() }
-        composable(Destination.Profile.route)  { ProfileScreen() }
+    NavHost(
+        navController = navController,
+        startDestination = Destination.Home.route
+    ) {
+        composable(Destination.Home.route) {
+            HomeScreen(aoAbrirFilme = { id ->
+                navController.navigate(rotaDetalhe(id))
+            })
+        }
+
+        composable(Destination.Search.route) {
+            SearchScreen()
+        }
+
+        composable(Destination.Activity.route) {
+            ActivityScreen()
+        }
+
+        composable(Destination.Profile.route) {
+            ProfileScreen()
+        }
+
+        // Ecrã de detalhe
+        composable(
+            route = ROTA_DETALHE,
+            arguments = listOf(
+                navArgument("filmeId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { entrada ->
+            DetalheScreen(
+                filmeId = entrada.arguments?.getInt("filmeId") ?: 0,
+                aoVoltar = {
+                    navController.popBackStack()
+                }
+            )
+        }
     }
 }
 
 @Composable
 fun BottomNavigationBar(navController: NavController, appItems: List<Destination>) {
     BottomNavigation(backgroundColor = Color(0xFF14181C), contentColor = Color.White) {
-        val backStackEntry by navController.currentBackStackEntryAsState()  //em que ecrã está
-        val currentRoute = backStackEntry?.destination?.route               // rota ativa (pode ser null)
+        val backStackEntry by navController.currentBackStackEntryAsState()
+        val currentRoute =
+            backStackEntry?.destination?.route              // rota ativa (pode ser null)
+
         appItems.forEach { item ->                                          // repete para cada aba
-            val selected = currentRoute == item.route                       // esta aba está ativa?
-            val tint = if (selected) Color.White else Color.White.copy(0.4f) // ativa = branco; inativa = blur
+            val selected =
+                currentRoute == item.route                       // esta aba está ativa?
+            val tint =
+                if (selected) Color.White else Color.White.copy(0.4f) // ativa = branco; inativa = blur
+
             BottomNavigationItem(
-                icon = { Icon(painterResource(item.icon), item.title, tint = tint) },  // ícone (item.title = descrição para leitores de ecrã)
-                label = { Text(item.title, fontSize = 12.sp, color = tint) },          // texto por baixo do ícone
+                icon = {
+                    Icon(
+                        painterResource(item.icon),
+                        item.title,
+                        tint = tint
+                    ) },  // ícone (item.title = descrição para leitores de ecrã)
+                label = {
+                    Text(
+                        item.title,
+                        fontSize = 12.sp,
+                        color = tint
+                    ) },          // texto por baixo do ícone
                 selected = selected,
                 onClick = {
                     navController.navigate(item.route) {
                         navController.graph.startDestinationRoute?.let {
-                            popUpTo(it) { saveState = true }  // volta à Home e guarda o estado de quem sai
+                            popUpTo(it) {
+                                saveState = true
+                            }  // volta à Home e guarda o estado de quem sai
                         }
                         launchSingleTop = true   // não empilha cópias do mesmo ecrã
                         restoreState = true      // recupera o estado guardado da aba
