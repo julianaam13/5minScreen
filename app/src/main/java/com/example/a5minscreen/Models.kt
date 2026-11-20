@@ -50,3 +50,34 @@ data class FilmeDetalheApi( // o filme com toda a informação
     val genres: List<GeneroApi>?, // lista de géneros
     val credits: CreditosApi? // cast e equipa (por causa do append_to_response)
 )
+
+// Pesquisa:
+
+// Resposta de genre/movie/list: {"genres":[{"id":28,"name":"Ação"}, ...]}
+data class GenerosResponse(val genres: List<GeneroApi>)
+// search/multi devolve filmes, séries e pessoas
+// O campo media_type diz de que tipo é cada resultado: "movie", "tv" ou "person".
+data class ResultadoMultiApi(
+    val id: Int,
+    @SerializedName("media_type") val mediaType: String?, // "movie" | "tv" | "person"
+    val title: String?, // só existe nos filmes
+    val name: String?, // só existe nas pessoas (e séries)
+    @SerializedName("poster_path") val posterPath: String?, // capa (filmes)
+    @SerializedName("profile_path") val profilePath: String?, // foto (pessoas)
+    @SerializedName("release_date") val releaseDate: String?, // data de estreia (filmes)
+    @SerializedName("vote_average") val voteAverage: Double?, // nota (filmes)
+    @SerializedName("known_for_department") val departamento: String? // "Acting", "Directing"...
+)
+// A resposta de uma pesquisa: lista de resultados
+data class MultiResponse(val results: List<ResultadoMultiApi>)
+// As opções do "Explorar".
+// sealed class = lista FECHADA de opções (como o Estado): o compilador sabe todas as que existem.
+sealed class Categoria(val titulo: String) {
+    object MelhoresNotas : Categoria("Mais bem classificados")
+    object Populares : Categoria("Populares")
+    object EmCartaz : Categoria("Em cartaz")
+    object Brevemente : Categoria("Brevemente")
+
+    // Um género é uma categoria que LEVA DADOS (o id que se envia à TMDB), por isso é data class
+    data class Genero(val id: Int, val nome: String) : Categoria(nome)
+}

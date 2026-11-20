@@ -66,7 +66,7 @@ fun AppNavigation(navController: NavHostController) {
         }
 
         composable(Destination.Search.route) {
-            SearchScreen()
+            SearchScreen(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
         }
 
         composable(Destination.Activity.route) {

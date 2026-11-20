@@ -202,11 +202,15 @@ fun MovieSection(
 
 // CARTAZ DE FILME
 @Composable
-fun MovieCard(movie: Movie, onClick: () -> Unit = {}) {
+fun MovieCard(
+    movie: Movie,
+    onClick: () -> Unit = {},
+    // quem usa o cartaz pode mudar o tamanho. Por defeito mantém os 125 dp da Home.
+    modifier: Modifier = Modifier.width(125.dp)
+) {
 
     Column(
-        modifier = Modifier
-            .width(125.dp)
+        modifier = modifier         // o tamanho vem do parâmetro (a Home continua a dar 125 dp)
             .clickable { onClick() }
     ) {
 
@@ -217,9 +221,9 @@ fun MovieCard(movie: Movie, onClick: () -> Unit = {}) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(185.dp)
+                .aspectRatio(2f / 3f)                          // a altura acompanha a largura (cartaz 2:3)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF2C3440))                          // cor de fundo enquanto a imagem não chega
+                .background(Color(0xFF2C3440))                 // cor de fundo enquanto a imagem não chega
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -246,9 +250,6 @@ fun MovieCard(movie: Movie, onClick: () -> Unit = {}) {
 }
 
 // RESTANTES ECRÃS (placeholders)
-@Composable
-fun SearchScreen() = Placeholder("Pesquisa")
-
 @Composable
 fun ActivityScreen() = Placeholder("Atividade")
 

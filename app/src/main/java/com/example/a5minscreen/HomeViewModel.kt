@@ -8,8 +8,7 @@ import kotlinx.coroutines.launch
 
 // ViewModel da Home: vai buscar os filmes à TMDB e guarda-os. Sobrevive a rotações do ecrã.
 class HomeViewModel : ViewModel() {
-    private val api =
-        TmdbApi.service                             // o Retrofit criado no TmdbService.kt
+    private val api = TmdbApi.service        // o Retrofit criado no TmdbService.kt
 
     // Cada secção da Home tem o seu estado (começa em "A carregar")
     val populares = MutableStateFlow<Estado<List<FilmeApi>>>(Estado.Carregando)

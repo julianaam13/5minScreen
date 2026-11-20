@@ -23,6 +23,21 @@ interface TmdbService {
     // append_to_response=credits pede o elenco no mesmo pedido (1 pedido em vez de 2)
     @GET("movie/{id}")
     suspend fun detalhe(@Path("id") id: Int, @Query("append_to_response") extra: String): FilmeDetalheApi
+
+    // lista de géneros ("Ação", "Drama"...) com os respetivos ids
+    @GET("genre/movie/list")
+    suspend fun generos(): GenerosResponse
+
+    // filmes de um género. with_genres=28 -> só filmes de ação
+    @GET("discover/movie")
+    suspend fun porGenero(
+        @Query("with_genres") genero: Int,
+        @Query("sort_by") ordem: String // "popularity.desc" = mais populares primeiro
+    ): FilmesResponse
+
+    // pesquisa por texto em filmes, séries e pessoas ao mesmo tempo
+    @GET("search/multi")
+    suspend fun pesquisar(@Query("query") texto: String): MultiResponse
 }
 
 // Cria o Retrofit UMA só vez e reaproveita-o
