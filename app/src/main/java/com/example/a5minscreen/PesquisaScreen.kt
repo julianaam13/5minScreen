@@ -132,7 +132,7 @@ private fun Explorar(vm: PesquisaViewModel) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     lista.forEach { g ->
-                        Pilula(g.name, selecionada = false) {
+                        Etiqueta(g.name, selecionada = false) {
                             vm.abrirCategoria(Categoria.Genero(g.id, g.name))
                         }
                     }
@@ -170,7 +170,7 @@ private fun LinhaCategoria(titulo: String, aoClicar: () -> Unit) {
 }
 // Etiqueta arredondada (usada nos géneros e nos filtros Filmes/Pessoas)
 @Composable
-private fun Pilula(texto: String, selecionada: Boolean, aoClicar: () -> Unit) {
+private fun Etiqueta(texto: String, selecionada: Boolean, aoClicar: () -> Unit) {
     Text(
         texto,
         color = if (selecionada) BackgroundColor else Color.White,
@@ -220,8 +220,8 @@ private fun ResultadosPesquisa(vm: PesquisaViewModel, texto: String, aoAbrirFilm
         Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Pilula("Filmes", selecionada = filtro == 0) { filtro = 0 }
-        Pilula("Pessoas", selecionada = filtro == 1) { filtro = 1 }
+        Etiqueta("Filmes", selecionada = filtro == 0) { filtro = 0 }
+        Etiqueta("Pessoas", selecionada = filtro == 1) { filtro = 1 }
     }
     MostrarEstado(estado, { vm.pesquisar(texto) }) { lista ->
 // A TMDB mistura tudo; ficamos só com o tipo escolhido no filtro

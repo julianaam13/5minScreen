@@ -192,6 +192,7 @@ fun MovieSection(
                 items(estado.dados) { filme ->
                     MovieCard(
                         movie = filme.paraMovie(),
+                        modifier = Modifier.width(125.dp),
                         onClick = { aoAbrirFilme(filme.id) }
                     )
                 }
@@ -204,9 +205,8 @@ fun MovieSection(
 @Composable
 fun MovieCard(
     movie: Movie,
-    onClick: () -> Unit = {},
-    // quem usa o cartaz pode mudar o tamanho. Por defeito mantém os 125 dp da Home.
-    modifier: Modifier = Modifier.width(125.dp)
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
 ) {
 
     Column(
@@ -245,27 +245,6 @@ fun MovieCard(
             color = Color(0xFFFFD166),
             fontSize = 12.sp,
             modifier = Modifier.padding(top = 4.dp)
-        )
-    }
-}
-
-// RESTANTES ECRÃS (placeholders)
-@Composable
-fun ActivityScreen() = Placeholder("Atividade")
-
-@Composable
-fun ProfileScreen() = Placeholder("Perfil")
-
-@Composable
-private fun Placeholder(text: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp
         )
     }
 }

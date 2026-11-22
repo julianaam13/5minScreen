@@ -70,11 +70,10 @@ fun AppNavigation(navController: NavHostController) {
         }
 
         composable(Destination.Activity.route) {
-            ActivityScreen()
+            ActivityScreen(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
         }
-
         composable(Destination.Profile.route) {
-            ProfileScreen()
+            ProfileScreen(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
         }
 
         // Ecrã de detalhe
@@ -125,13 +124,11 @@ fun BottomNavigationBar(navController: NavController, appItems: List<Destination
                 selected = selected,
                 onClick = {
                     navController.navigate(item.route) {
-                        navController.graph.startDestinationRoute?.let {
-                            popUpTo(it) {
-                                saveState = true
-                            }  // volta à Home e guarda o estado de quem sai
+                        // volta até à Home e apaga tudo o que estava por cima (detalhe, pesquisa...).
+                        // Se tocas na Home, apaga também a própria Home e cria-a de novo ("como nova").
+                        popUpTo(Destination.Home.route) {
+                            inclusive = item.route == Destination.Home.route
                         }
-                        launchSingleTop = true   // não empilha cópias do mesmo ecrã
-                        restoreState = true      // recupera o estado guardado da aba
                     }
                 }
             )

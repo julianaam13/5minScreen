@@ -46,6 +46,7 @@ import coil.compose.AsyncImage
 fun DetalheScreen(
     filmeId: Int, // chega pela rota (detalhe/{filmeId})
     aoVoltar: () -> Unit,
+    biblioteca: BibliotecaViewModel = viewModel(),  // os dados guardados no Room
     vm: DetalheViewModel = viewModel()
 ) {
     // Corre ao entrar no ecrã e novamente se o ID mudar
@@ -96,15 +97,14 @@ fun DetalheScreen(
                 }
             }
 
-            is Estado.Ok -> {
-                ConteudoDetalhe(e.dados)
-            }
+            is Estado.Ok -> ConteudoDetalhe(e.dados, biblioteca)
         }
 
         // Botão "voltar" por cima de tudo
         IconButton(
             onClick = aoVoltar,
             modifier = Modifier
+                .statusBarsPadding()
                 .padding(8.dp)
                 .background(
                     Color.Black.copy(alpha = 0.55f),
@@ -121,7 +121,7 @@ fun DetalheScreen(
 }
 
 @Composable
-private fun ConteudoDetalhe(d: FilmeDetalheApi) {
+private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
 
     // Procura o realizador na equipa
     val realizador = d.credits?.crew
@@ -258,7 +258,10 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi) {
             }
         }
 
-        // ---- Frase de marketing ----
+        // Visto / Gosto / Watchlist e classificação (guardados no Room)
+        PainelAcoes(d, biblioteca)
+
+        // Frase de marketing
 
         if (!d.tagline.isNullOrBlank()) {
             Text(
@@ -274,7 +277,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi) {
             )
         }
 
-        // ---- Sinopse ----
+        // Sinopse
 
         Text(
             text = if (d.overview.isNullOrBlank()) {
