@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1047777500864",
+    "project_id": "fiveminutesscreen",
+    "storage_bucket": "fiveminutesscreen.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1047777500864:android:d84f2fb9885af2f4e71725",
+        "android_client_info": {
+          "package_name": "com.example.a5minscreen"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBv4QAsDMickyPTsLXubG-2NJLGPHYBWHA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

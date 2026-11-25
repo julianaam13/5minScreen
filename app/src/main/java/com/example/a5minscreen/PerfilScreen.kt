@@ -26,19 +26,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import androidx.compose.material3.TextButton
 
 // PERFIL: cabeçalho com números + 3 separadores (Diário, Watchlist, Gostos)
 @Composable
 fun ProfileScreen(
     biblioteca: BibliotecaViewModel = viewModel(),
-    aoAbrirFilme: (Int) -> Unit = {}
+    aoAbrirFilme: (Int) -> Unit = {},
+    auth: AuthViewModel = viewModel()
 ) {
+    // sem sessão iniciada, o Perfil mostra o ecrã de entrar / criar conta
+    val utilizador by auth.utilizador.collectAsState()
+    val conta = utilizador // cópia local (permite o smart cast)
+    if (conta == null) {
+        EcraAutenticacao(auth)
+        return // não desenha o resto do Perfil
+    }
+
     val vistos by biblioteca.vistos.collectAsState()
     val gostos by biblioteca.gostos.collectAsState()
     val watchlist by biblioteca.watchlist.collectAsState()
     var aba by rememberSaveable { mutableIntStateOf(0) } // separador escolhido (0, 1 ou 2)
     Column(Modifier.fillMaxSize().background(BackgroundColor).statusBarsPadding()) {
-        CabecalhoPerfil(vistos.size, gostos.size, watchlist.size)
+        CabecalhoPerfil(conta, vistos.size, gostos.size, watchlist.size, aoSair = auth::sair)
         TabRow(
             selectedTabIndex = aba,
             containerColor = BackgroundColor,
@@ -71,7 +81,8 @@ fun ProfileScreen(
     }
 }
 @Composable
-private fun CabecalhoPerfil(vistos: Int, gostos: Int, watchlist: Int) {
+private fun CabecalhoPerfil(conta: UtilizadorUi, vistos: Int, gostos: Int, watchlist: Int, aoSair: () -> Unit) {
+
     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier.size(80.dp).clip(CircleShape).background(Color(0xFF00E054)),
@@ -83,7 +94,12 @@ private fun CabecalhoPerfil(vistos: Int, gostos: Int, watchlist: Int) {
             )
         }
         Spacer(Modifier.height(8.dp))
-        Text("O teu perfil", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text( // o nome da conta (ou o texto antigo, se vazio)
+            conta.nome.ifBlank { "O teu perfil" }, color = Color.White,
+            fontSize = 20.sp, fontWeight = FontWeight.Bold
+        )
+        Text(conta.email, color = Color(0xFF99AABB), fontSize = 13.sp) // NOVO
+        TextButton(onClick = aoSair) { Text("Sair", color = Color(0xFFFF8000)) }
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             Estatistica(vistos, "Filmes")
