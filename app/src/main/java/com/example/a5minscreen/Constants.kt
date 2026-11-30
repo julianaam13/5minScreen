@@ -3,7 +3,7 @@ package com.example.a5minscreen
 
 object Constants {
     const val BASE_URL = "https://api.themoviedb.org/3/"      // endereço base da TMDB (termina sempre em "/")
-    const val API_KEY = "90e68d2bbb0aa8914879f91a59aeb289"             // <<< A CHAVE v3 (32 caracteres) VAI SÓ AQUI
+    const val API_KEY = BuildConfig.TMDB_API_KEY
     const val IDIOMA = "pt-PT"
 
     private const val IMG = "https://image.tmdb.org/t/p/"      // a TMDB devolve só "/abc.jpg": é preciso juntar isto à frente
