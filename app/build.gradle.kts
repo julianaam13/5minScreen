@@ -84,10 +84,10 @@ dependencies {
 
     implementation("io.coil-kt:coil-compose:2.7.0")
 
-// Icons
+    // Icons
     implementation("androidx.compose.material:material-icons-core")
 
-// Room Database
+    // Room Database
     implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.room:room-ktx:2.8.5")
 
@@ -107,4 +107,7 @@ dependencies {
 
     // Autenticação (email e password)
     implementation("com.google.firebase:firebase-auth")
+
+    // Realtime Database (notas e críticas públicas)
+    implementation("com.google.firebase:firebase-database")
 }

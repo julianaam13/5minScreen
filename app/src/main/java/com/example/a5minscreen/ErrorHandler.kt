@@ -7,6 +7,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.database.DatabaseError
 fun mensagemDeErro(e: Exception): String = when (e) {
     is HttpException ->
         if (e.code() == 401)
@@ -30,4 +31,12 @@ fun mensagemDeErroAuth(e: Exception?): String = when (e) {
     is FirebaseAuthInvalidCredentialsException -> "Email ou password incorretos."
     is FirebaseNetworkException -> "Sem ligação à internet."
     else -> "Não foi possível concluir: ${e?.message ?: "erro desconhecido"}"
+}
+
+// erros da Realtime Database (o Firebase dá um código numérico, DatabaseError.code)
+fun mensagemDeErroBD(e: DatabaseError): String = when (e.code) {
+    DatabaseError.PERMISSION_DENIED ->
+        "Sem permissão. Confirma se tens sessão iniciada e se as regras estão publicadas."
+    DatabaseError.NETWORK_ERROR, DatabaseError.DISCONNECTED -> "Sem ligação à internet."
+    else -> "Erro na base de dados: ${e.message}"
 }

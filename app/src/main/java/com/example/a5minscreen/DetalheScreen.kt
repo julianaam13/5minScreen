@@ -393,5 +393,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
                 }
             }
         }
+        // média da comunidade, formulário e críticas dos outros utilizadores
+        SecaoComunidade(d, biblioteca)
     }
 }

@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "1047777500864",
+    "firebase_url": "https://fiveminutesscreen-default-rtdb.europe-west1.firebasedatabase.app",
     "project_id": "fiveminutesscreen",
     "storage_bucket": "fiveminutesscreen.firebasestorage.app"
   },
