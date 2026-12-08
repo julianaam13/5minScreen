@@ -2,6 +2,7 @@ package com.example.a5minscreen
 
 import androidx.lifecycle.ViewModel
 import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
@@ -18,6 +19,12 @@ class AuthViewModel : ViewModel() {
     val utilizador = MutableStateFlow(auth.currentUser?.paraUi())
     val aProcessar = MutableStateFlow(false) // true enquanto espera pela resposta do Firebase
     val erro = MutableStateFlow<String?>(null) // mensagem para mostrar (null = sem erro)
+
+    private val ouvinteSessao = FirebaseAuth.AuthStateListener { fa ->
+        utilizador.value = fa.currentUser?.paraUi()
+    }
+    init { auth.addAuthStateListener(ouvinteSessao) }
+    override fun onCleared() { auth.removeAuthStateListener(ouvinteSessao) }
     fun entrar(email: String, password: String) {
 
         // Validamos ANTES de falar com o Firebase (poupa um pedido à internet)

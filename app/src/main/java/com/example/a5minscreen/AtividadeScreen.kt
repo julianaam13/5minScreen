@@ -34,13 +34,19 @@ fun ActivityScreen(
     aoAbrirFilme: (Int) -> Unit = {}
 ) {
     val itens by biblioteca.atividade.collectAsState()
+    val uid by biblioteca.uidAtual.collectAsState()
     Column(Modifier.fillMaxSize().background(BackgroundColor).statusBarsPadding()) {
         Text(
             "Atividade", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
         )
-        if (itens.isEmpty()) {
+
+        if (uid == null) {
+            Vazio("Entra no separador Perfil para ver a tua atividade.")
+
+        } else if (itens.isEmpty()) {
             Vazio("Ainda não fizeste nada.\nAbre um filme e marca-o como visto, dá-lhe um gosto ou nota.")
+
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
                 items(itens) { a -> ItemAtividade(a, aoAbrirFilme) }

@@ -8,65 +8,111 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
-// ViewModel da Pesquisa: guarda os géneros, os resultados da pesquisa
-// e os filmes da categoria que o utilizador abriu
-
+// ViewModel da Pesquisa: géneros, resultados, e os filmes de uma categoria COM PÁGINAS.
 class PesquisaViewModel : ViewModel() {
     private val api = TmdbApi.service
+
     val generos = MutableStateFlow<Estado<List<GeneroApi>>>(Estado.Carregando)
-    // Começa em "Ok" com lista vazia: ainda ninguém pesquisou nada
     val resultados = MutableStateFlow<Estado<List<ResultadoMultiApi>>>(Estado.Ok(emptyList()))
-    // null = nenhuma categoria aberta (mostra o "Explorar")
     val categoriaAberta = MutableStateFlow<Categoria?>(null)
     val filmesDaCategoria = MutableStateFlow<Estado<List<FilmeApi>>>(Estado.Carregando)
-    // Guarda a pesquisa que está "à espera"; serve para a poder cancelar (ver pesquisar)
+
+    // NOVO: controlo das páginas. A TMDB devolve 20 filmes por página.
+    val temMais = MutableStateFlow(false)           // ainda há mais páginas para carregar?
+    val aCarregarMais = MutableStateFlow(false)     // true enquanto vai buscar a página seguinte
+    private var paginaAtual = 0
+    private var totalPaginas = 1
+
     private var jobPesquisa: Job? = null
+    private var jobCategoria: Job? = null           // NOVO: para cancelar se trocares de categoria
+
     init { carregarGeneros() }
+
     fun carregarGeneros() {
-        carregar(generos) { api.generos().genres } // GET genre/movie/list
+        carregar(generos) { api.generos().genres }
     }
 
-// DEBOUNCE: em vez de pedir à TMDB a cada letra escrita, espera 400 ms.
-// Se o utilizador escrever outra letra nesse tempo, a espera anterior é CANCELADA e começa uma nova.
-// Resultado: só se faz 1 pedido quando ele pára de escrever.
-
     fun pesquisar(texto: String) {
-        jobPesquisa?.cancel() // cancela a pesquisa anterior (se existir)
+        jobPesquisa?.cancel()
         if (texto.isBlank()) {
-            resultados.value = Estado.Ok(emptyList()) // caixa vazia = sem resultados
+            resultados.value = Estado.Ok(emptyList())
             return
         }
-        resultados.value = Estado.Carregando // mostra já o spinner
+        resultados.value = Estado.Carregando
         jobPesquisa = viewModelScope.launch {
-            delay(400) // pausa SEM bloquear a app (é cancelável)
+            delay(400)
             val resultado: Estado<List<ResultadoMultiApi>> = try {
-                Estado.Ok(api.pesquisar(texto.trim()).results) // GET search/multi?query=texto
+                Estado.Ok(api.pesquisar(texto.trim()).results)
             } catch (e: CancellationException) {
-                throw e // foi cancelada: não é um erro
+                throw e
             } catch (e: Exception) {
-                Estado.Erro(mensagemDeErro(e)) // função partilhada (Models.kt)
+                Estado.Erro(mensagemDeErro(e))
             }
             resultados.value = resultado
         }
     }
 
-    // Abre uma categoria (ou fecha, se for null) e vai buscar os filmes dela
+    // ALTERADO: abre a categoria e carrega só a PÁGINA 1.
     fun abrirCategoria(categoria: Categoria?) {
+        jobCategoria?.cancel()                       // abandona qualquer pedido da categoria anterior
         categoriaAberta.value = categoria
-        if (categoria == null) return // fechar: não há nada para carregar
-        carregar(filmesDaCategoria) {
-    // when sobre uma sealed class: tem de cobrir TODAS as opções
-            when (categoria) {
-                Categoria.MelhoresNotas -> api.melhores().results
-                Categoria.Populares -> api.populares().results
-                Categoria.EmCartaz -> api.emCartaz().results
-                Categoria.Brevemente -> api.brevemente().results
-                is Categoria.Genero -> api.porGenero(categoria.id, "popularity.desc").results
+        paginaAtual = 0
+        totalPaginas = 1
+        temMais.value = false
+        aCarregarMais.value = false
+        if (categoria == null) return
+
+        filmesDaCategoria.value = Estado.Carregando
+        jobCategoria = viewModelScope.launch {
+            val resultado: Estado<List<FilmeApi>> = try {
+                val resposta = pedirPagina(categoria, 1)
+                paginaAtual = 1
+                totalPaginas = resposta.totalPages
+                temMais.value = paginaAtual < totalPaginas
+                Estado.Ok(resposta.results)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Estado.Erro(mensagemDeErro(e))
             }
+            filmesDaCategoria.value = resultado
         }
     }
 
-    // Igual ao do HomeViewModel: põe "A carregar", pede, guarda Ok ou Erro
+    // NOVO: carrega a página SEGUINTE e junta-a à lista (o ecrã chama isto quando chegas ao fim).
+    fun carregarMais() {
+        val categoria = categoriaAberta.value ?: return
+        val atual = filmesDaCategoria.value
+        if (atual !is Estado.Ok) return                          // só depois da 1.ª página
+        if (aCarregarMais.value || paginaAtual >= totalPaginas) return   // já a carregar, ou não há mais
+
+        aCarregarMais.value = true
+        jobCategoria = viewModelScope.launch {
+            try {
+                val resposta = pedirPagina(categoria, paginaAtual + 1)
+                paginaAtual += 1
+                totalPaginas = resposta.totalPages
+                temMais.value = paginaAtual < totalPaginas
+                // distinctBy: a TMDB às vezes repete um filme entre páginas; assim não aparece 2 vezes
+                filmesDaCategoria.value = Estado.Ok((atual.dados + resposta.results).distinctBy { it.id })
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Falhou: não estraga a lista. O utilizador pode arrastar outra vez.
+            }
+            aCarregarMais.value = false
+        }
+    }
+
+    // Escolhe o pedido certo para a categoria e a página
+    private suspend fun pedirPagina(categoria: Categoria, pagina: Int): FilmesResponse = when (categoria) {
+        Categoria.MelhoresNotas -> api.listaPagina("top_rated", pagina)
+        Categoria.Populares -> api.listaPagina("popular", pagina)
+        Categoria.EmCartaz -> api.listaPagina("now_playing", pagina)
+        Categoria.Brevemente -> api.listaPagina("upcoming", pagina)
+        is Categoria.Genero -> api.porGenero(categoria.id, "popularity.desc", pagina)
+    }
+
     private fun <T> carregar(destino: MutableStateFlow<Estado<T>>, pedido: suspend () -> T) {
         destino.value = Estado.Carregando
         viewModelScope.launch {

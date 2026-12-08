@@ -249,7 +249,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
                         )
 
                         Text(
-                            " (${d.voteCount ?: 0} votos)",
+                            " TMDB · ${d.voteCount ?: 0} votos",
                             color = SecondaryText,
                             fontSize = 12.sp
                         )

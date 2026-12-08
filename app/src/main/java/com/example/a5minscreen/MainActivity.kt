@@ -26,10 +26,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import androidx.navigation.NavType
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : ComponentActivity() {                   // a Activity: ponto de entrada da app
     override fun onCreate(savedInstanceState: Bundle?) {     // corre quando a app abre
         super.onCreate(savedInstanceState)                   // obrigatório: deixa o Android fazer a sua parte
+        TmdbApi.iniciar(applicationContext)
         setContent {                                         // "aqui dentro está o interface em Compose"
             _5minScreenTheme {                               // o tema gerado pelo projeto (Theme.kt)
                 MainProgram()                                // o nosso ecrã principal
@@ -41,6 +43,7 @@ class MainActivity : ComponentActivity() {                   // a Activity: pont
 @Composable
 fun MainProgram() {
     val navController = rememberNavController()
+    val homeVm: HomeViewModel = viewModel() // um só HomeViewModel para toda a app
 
     Scaffold(
         bottomBar = {
@@ -48,20 +51,21 @@ fun MainProgram() {
         }
     ) { padding ->
         Box(Modifier.padding(padding)) {
-            AppNavigation(navController)
+            AppNavigation(navController, homeVm)
         }
     }
 }
 
 @Composable
-fun AppNavigation(navController: NavHostController) {
+fun AppNavigation(navController: NavHostController, homeVm: HomeViewModel) {
     NavHost(
         navController = navController,
         startDestination = Destination.Home.route
     ) {
         composable(Destination.Home.route) {
-            HomeScreen(aoAbrirFilme = { id ->
-                navController.navigate(rotaDetalhe(id))
+            HomeScreen(
+                vm = homeVm,
+                aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id))
             })
         }
 

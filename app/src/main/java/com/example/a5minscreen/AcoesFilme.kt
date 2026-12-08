@@ -23,23 +23,33 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Painel do Detalhe: botões Visto / Gosto / Watchlist + classificação por estrelas
+// Painel do Detalhe: botões Visto / Gosto / Watchlist + classificação por estrelas (com meias estrelas)
 @Composable
 fun PainelAcoes(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
+    // NOVO: sem sessão, os dados guardados não pertencem a ninguém. Pede para entrar e pára aqui.
+    val uid by biblioteca.uidAtual.collectAsState()
+    if (uid == null) {
+        Text(
+            "Entra no separador Perfil para marcar como visto, dar gosto e classificar.",
+            color = Color(0xFF99AABB), fontSize = 13.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(20.dp)
+        )
+        return
+    }
 
-    // remember(d.id): só recalcula se mudar de filme
     val filme = remember(d.id) { d.paraEntity() }
     val fluxoGosto = remember(d.id) { biblioteca.existeFavorito(d.id, TIPO_GOSTO) }
     val fluxoWatch = remember(d.id) { biblioteca.existeFavorito(d.id, TIPO_WATCHLIST) }
     val fluxoVisto = remember(d.id) { biblioteca.visto(d.id) }
 
-    // collectAsState: quando a base de dados muda, estas variáveis mudam e o painel redesenha-se
     val gostei by fluxoGosto.collectAsState(initial = false)
     val naWatchlist by fluxoWatch.collectAsState(initial = false)
     val visto by fluxoVisto.collectAsState(initial = null)
+    val minhaNota = visto?.nota ?: 0                       // 0 a 10 (cada ponto = meia estrela)
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
         Row(
@@ -63,6 +73,7 @@ fun PainelAcoes(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
                 "Watchlist", naWatchlist, Color(0xFF40BCF4)
             ) { biblioteca.alternarWatchlist(filme) }
         }
+
         Column(
             Modifier.fillMaxWidth().padding(top = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -72,20 +83,24 @@ fun PainelAcoes(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
                 fontSize = 12.sp, fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(8.dp))
-            // visto?.nota ?: 0 -> se não há nota, mostra 0 estrelas preenchidas
             Estrelas(
-                nota = visto?.nota ?: 0, tamanho = 38.dp,
+                nota = minhaNota, tamanho = 38.dp,
                 aoEscolher = { nota -> biblioteca.classificar(filme, nota) }
             )
+            // NOVO: a nota em número (10 pontos = 5 estrelas)
             Text(
-                "Toca na mesma estrela para remover a nota", color = Color(0xFF99AABB),
-                fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)
+                if (minhaNota == 0) "Sem nota" else "%.1f / 5".format(minhaNota / 2.0),
+                color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp)
+            )
+            Text(
+                "Metade esquerda da estrela = meia estrela. Toca na mesma nota para a remover.",
+                color = Color(0xFF99AABB), fontSize = 11.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
 }
 
-// Um botão: ícone + texto. Fica colorido quando está ativo.
 @Composable
 private fun Acao(icone: ImageVector, texto: String, ativo: Boolean, cor: Color, aoClicar: () -> Unit) {
     val corAtual = if (ativo) cor else Color(0xFF99AABB)

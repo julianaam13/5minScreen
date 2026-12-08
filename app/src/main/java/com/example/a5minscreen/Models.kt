@@ -23,7 +23,11 @@ data class FilmeApi(
 )
 
 // A resposta completa de uma lista: o JSON tem "results": [ {filme}, {filme}, ... ]
-data class FilmesResponse(val results: List<FilmeApi>)
+data class FilmesResponse(
+    val results: List<FilmeApi>,
+    val page: Int = 1,                                              // esta página
+    @SerializedName("total_pages") val totalPages: Int = 1   // quantas existem
+)
 
 // GET movie/{id}?append_to_response=credits devolve o filme COM o elenco e a equipa
 data class GeneroApi(val id: Int, val name: String) // ex.: 28 -> "Ação"

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 data class Critica(
     val uid: String = "", // quem escreveu (o id da conta do Firebase Authentication)
     val nome: String = "", // nome mostrado (copiado do perfil na altura de publicar)
-    val nota: Int = 0, // 1 a 5 estrelas
+    val nota: Int = 0, // 1 a 10 (cada ponto = meia estrela)
     val texto: String = "", // a crítica (pode ser vazia)
     val data: Long = 0L // quando foi publicada (milissegundos)
 )
@@ -50,11 +50,12 @@ class CriticasViewModel : ViewModel() {
         referenciaAtual = ref
         ouvinteAtual = ouvinte
     }
+
     // Publica (ou atualiza) a crítica do utilizador com sessão iniciada
     fun publicar(filmeId: Int, nota: Int, texto: String) {
         val utilizador = FirebaseAuth.getInstance().currentUser
         if (utilizador == null) { erro.value = "Entra na tua conta para publicar."; return }
-        if (nota !in 1..5) { erro.value = "Dá primeiro uma classificação (estrelas)."; return }
+        if (nota !in 1..10) { erro.value = "Dá primeiro uma classificação (estrelas)."; return } // NOVO: 1..10
         val nome = utilizador.displayName.orEmpty().ifBlank { "Anónimo" }
         val critica = Critica(utilizador.uid, nome, nota, texto.trim(), System.currentTimeMillis())
         erro.value = null
@@ -66,6 +67,7 @@ class CriticasViewModel : ViewModel() {
                 if (erroBD != null) erro.value = mensagemDeErroBD(erroBD)
             })
     }
+
     // Apaga a crítica do utilizador neste filme
     fun apagar(filmeId: Int) {
         val utilizador = FirebaseAuth.getInstance().currentUser ?: return

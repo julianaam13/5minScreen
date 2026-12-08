@@ -3,44 +3,78 @@ package com.example.a5minscreen
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-// Expõe os dados ao ecrã e executa as ações dos botões.
-
-// ViewModel da "biblioteca" do utilizador: gostos, watchlist, diário e atividade.
-// AndroidViewModel (e não ViewModel) porque precisa do Application para abrir a base de dados.
+// ViewModel da biblioteca do utilizador (gostos, vistos, watchlist, atividade).
+// ALTERADO: tudo é lido e gravado PARA A CONTA COM SESSÃO. Quando alguém sai ou entra com outra conta,
+// as listas mudam sozinhas.
+@OptIn(ExperimentalCoroutinesApi::class)
 class BibliotecaViewModel(application: Application) : AndroidViewModel(application) {
     private val repo = Repositorio(AppDatabase.getInstance(application))
+    private val auth = FirebaseAuth.getInstance()
 
-    // stateIn converte o Flow da base de dados num StateFlow que o ecrã consegue observar.
-    // WhileSubscribed(5000): continua a ouvir 5 s depois do ecrã sair (evita recarregar numa rotação).
-    // emptyList() = valor inicial, enquanto a base de dados ainda não respondeu.
+    // NOVO: o uid da conta com sessão (null = ninguém). Muda sozinho quando se entra ou se sai.
+    val uidAtual = MutableStateFlow(auth.currentUser?.uid)
+    private val ouvinteSessao = FirebaseAuth.AuthStateListener { fa -> uidAtual.value = fa.currentUser?.uid }
 
-    val gostos =
-        repo.gostos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-    val watchlist =
-        repo.watchlist.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-    val vistos =
-        repo.vistos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-    val atividade =
-        repo.atividade.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    init { auth.addAuthStateListener(ouvinteSessao) }                 // começa a escutar a sessão
+    override fun onCleared() { auth.removeAuthStateListener(ouvinteSessao) }
 
-    // Estado de UM filme (usado nos botões do Detalhe)
-    fun existeFavorito(id: Int, tipo: String) = repo.existeFavorito(id, tipo)
+    // flatMapLatest: sempre que o uid muda, ABANDONA a leitura anterior e começa a da conta nova.
+    // Sem sessão (uid == null) devolve listas vazias.
+    val gostos = uidAtual
+        .flatMapLatest { uid -> if (uid == null) flowOf(emptyList<FavoritoComFilme>()) else repo.gostos(uid) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun visto(id: Int) = repo.visto(id)
+    val watchlist = uidAtual
+        .flatMapLatest { uid ->
+            if (uid == null) flowOf(emptyList<FavoritoComFilme>()) else repo.watchlist(uid)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // Ações. As funções do repositório são "suspend", por isso correm dentro de uma coroutine.
-    fun alternarGosto(filme: FilmeEntity) =
-        viewModelScope.launch { repo.alternarFavorito(filme, TIPO_GOSTO) }
+    val vistos = uidAtual
+        .flatMapLatest { uid -> if (uid == null) flowOf(emptyList<VistoComFilme>()) else repo.vistos(uid) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun alternarWatchlist(filme: FilmeEntity) =
-        viewModelScope.launch { repo.alternarFavorito(filme, TIPO_WATCHLIST) }
+    val atividade = uidAtual
+        .flatMapLatest { uid -> if (uid == null) flowOf(emptyList<Atividade>()) else repo.atividade(uid) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun alternarVisto(filme: FilmeEntity) = viewModelScope.launch { repo.alternarVisto(filme) }
+    // Estado de UM filme (botões do Detalhe), também ligado à conta atual
+    fun existeFavorito(id: Int, tipo: String): Flow<Boolean> =
+        uidAtual.flatMapLatest { uid -> if (uid == null) flowOf(false) else repo.existeFavorito(uid, id, tipo) }
 
-    fun classificar(filme: FilmeEntity, nota: Int) =
-        viewModelScope.launch { repo.classificar(filme, nota) }
+    fun visto(id: Int): Flow<FilmeVistoEntity?> =
+        uidAtual.flatMapLatest { uid ->
+            if (uid == null) flowOf<FilmeVistoEntity?>(null) else repo.visto(uid, id)
+        }
+
+    // Ações: sem sessão não fazem nada (o ecrã nem mostra os botões)
+    fun alternarGosto(filme: FilmeEntity) {
+        val uid = uidAtual.value ?: return
+        viewModelScope.launch { repo.alternarFavorito(uid, filme, TIPO_GOSTO) }
+    }
+
+    fun alternarWatchlist(filme: FilmeEntity) {
+        val uid = uidAtual.value ?: return
+        viewModelScope.launch { repo.alternarFavorito(uid, filme, TIPO_WATCHLIST) }
+    }
+
+    fun alternarVisto(filme: FilmeEntity) {
+        val uid = uidAtual.value ?: return
+        viewModelScope.launch { repo.alternarVisto(uid, filme) }
+    }
+
+    fun classificar(filme: FilmeEntity, nota: Int) {
+        val uid = uidAtual.value ?: return
+        viewModelScope.launch { repo.classificar(uid, filme, nota) }
+    }
 }

@@ -20,6 +20,12 @@ import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
 
 // Mensagem centrada para listas vazias
 @Composable
@@ -51,8 +57,11 @@ fun anoDe(data: String?): String = data?.take(4) ?: ""
 
 fun formatarData(ts: Long, padrao: String): String =
     SimpleDateFormat(padrao, Locale.forLanguageTag("pt-PT")).format(Date(ts))
-// 5 estrelas. Se "aoEscolher" for null, são só para mostrar; se não, cada estrela é clicável.
 
+// 5 estrelas que aceitam MEIAS estrelas. A nota vai de 0 a 10: cada ponto vale meia estrela
+// (1 = ½ estrela, 2 = 1 estrela, 7 = 3 estrelas e meia, 10 = 5 estrelas).
+// Se "aoEscolher" for null, são só para mostrar. Se não, tocar na METADE ESQUERDA de uma estrela
+// dá meia estrela e na METADE DIREITA dá a estrela inteira.
 @Composable
 fun Estrelas(
     nota: Int,
@@ -62,14 +71,45 @@ fun Estrelas(
 ) {
     Row(modifier) {
         for (i in 1..5) {
-            val cheia = i <= nota // estrelas até à nota ficam preenchidas
+            val pontos = nota - (i - 1) * 2 // quantos pontos desta estrela estão cheios
+            val fracao = when {
+                pontos >= 2 -> 1f // estrela cheia
+                pontos == 1 -> 0.5f // meia estrela
+                else -> 0f // vazia
+            }
+            EstrelaMeia(fracao, tamanho, if (aoEscolher == null) null else { esquerda: Boolean ->
+                aoEscolher(i * 2 - (if (esquerda) 1 else 0)) // esquerda: 2i-1 (meia); direita: 2i (inteira)
+            })
+        }
+    }
+}
+// UMA estrela. "fracao" diz quanto está preenchida (0, 0.5 ou 1).
+// Truque: desenha a estrela vazia por baixo e, por cima, a cheia CORTADA (clipRect) até à fração.
+@Composable
+private fun EstrelaMeia(fracao: Float, tamanho: Dp, aoTocar: ((Boolean) -> Unit)?) {
+// rememberUpdatedState: o toque usa sempre a versão mais recente da função
+    val aoTocarAtual by rememberUpdatedState(aoTocar)
+    Box(
+        Modifier
+            .size(tamanho)
+            .then(
+                if (aoTocar != null) {
+                    Modifier.pointerInput(Unit) {
+                        detectTapGestures { ponto -> aoTocarAtual?.invoke(ponto.x < size.width / 2f) }
+                    }
+                } else Modifier
+            )
+    ) {
+        Icon(
+            Icons.Outlined.Star, contentDescription = null,
+            tint = Color(0xFF3F4A57), modifier = Modifier.fillMaxSize()
+        )
+        if (fracao > 0f) {
             Icon(
-                imageVector = if (cheia) Icons.Filled.Star else Icons.Outlined.Star,
-                contentDescription = "$i estrelas",
-                tint = if (cheia) Color(0xFF00E054) else Color(0xFF3F4A57),
-                modifier = Modifier
-                    .size(tamanho)
-                    .then(if (aoEscolher != null) Modifier.clickable { aoEscolher(i) } else Modifier)
+                Icons.Filled.Star, contentDescription = null, tint = Color(0xFF00E054),
+                modifier = Modifier.fillMaxSize().drawWithContent {
+                    clipRect(right = size.width * fracao) { this@drawWithContent.drawContent() }
+                }
             )
         }
     }

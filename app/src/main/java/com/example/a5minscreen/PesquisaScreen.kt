@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 
 private val CorVerde = Color(0xFF00E054)
 
@@ -185,7 +187,11 @@ private fun Etiqueta(texto: String, selecionada: Boolean, aoClicar: () -> Unit) 
 // modo 3: filmes de uma categoria (grelha de 3 colunas)
 @Composable
 private fun FilmesDaCategoria(vm: PesquisaViewModel, categoria: Categoria, aoAbrirFilme: (Int) -> Unit) {
+
     val filmes by vm.filmesDaCategoria.collectAsState()
+    val temMais by vm.temMais.collectAsState()
+    val aCarregarMais by vm.aCarregarMais.collectAsState()
+
     Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { vm.abrirCategoria(null) }) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar", tint = Color.White)
@@ -193,20 +199,45 @@ private fun FilmesDaCategoria(vm: PesquisaViewModel, categoria: Categoria, aoAbr
         Text(categoria.titulo, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
     }
     MostrarEstado(filmes, { vm.abrirCategoria(categoria) }) { lista ->
-// LazyVerticalGrid = como a LazyColumn, mas com várias colunas (Fixed(3) = 3 colunas)
+
+        //sabe até onde já se arrastou
+        val grelha = rememberLazyGridState()
+
+        // enquanto há mais páginas, esconde os filmes que deixariam uma linha incompleta
+        val visiveis = if (temMais) lista.dropLast(lista.size % 3) else lista
+
+        //"perto do fim" = o último filme visível está a menos de 9 do fim da lista
+        val pertoDoFim by remember {
+            derivedStateOf {
+                val ultimo = grelha.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                ultimo >= grelha.layoutInfo.totalItemsCount - 9
+            }
+        }
+
+        //ao chegar perto do fim (ou quando a lista cresce), pede a página seguinte
+        LaunchedEffect(pertoDoFim, lista.size) { if (pertoDoFim) vm.carregarMais() }
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
+            state = grelha, // NOVO
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(20.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            items(lista) { f ->
+            items(visiveis) { f -> // ALTERADO: visiveis em vez de lista
                 MovieCard(
                     f.paraMovie(),
                     onClick = { aoAbrirFilme(f.id) },
-                    modifier = Modifier.fillMaxWidth() // na grelha o cartaz ocupa a largura da célula
+                    modifier = Modifier.fillMaxWidth()
                 )
+            }
+// NOVO: rodinha no fim, ocupando a linha toda, enquanto carrega a página seguinte
+            if (aCarregarMais) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = CorVerde)
+                    }
+                }
             }
         }
     }

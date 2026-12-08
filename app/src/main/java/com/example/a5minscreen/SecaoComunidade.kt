@@ -1,13 +1,19 @@
 package com.example.a5minscreen
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -21,7 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-// SECÇÃO "COMUNIDADE" do Detalhe: média das notas, formulário para publicar e críticas dos outros.
+
+// SECÇÃO "COMUNIDADE" do Detalhe: média, formulário (só quando faz falta) e críticas.
 @Composable
 fun SecaoComunidade(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
     val criticasVm: CriticasViewModel = viewModel()
@@ -30,45 +37,81 @@ fun SecaoComunidade(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
     val estado by criticasVm.criticas.collectAsState()
     val aPublicar by criticasVm.aPublicar.collectAsState()
     val erro by criticasVm.erro.collectAsState()
-// As estrelas que o utilizador deu (guardadas no Room) são a nota que vai ser publicada
+
     val fluxoVisto = remember(d.id) { biblioteca.visto(d.id) }
     val visto by fluxoVisto.collectAsState(initial = null)
-    val minhaNota = visto?.nota ?: 0
-    val conta = utilizador // cópia local (permite smart cast)
-    LaunchedEffect(d.id) { criticasVm.ouvir(d.id) } // liga o ouvinte ao entrar no Detalhe
+    val minhaNota = visto?.nota ?: 0                          // 0 a 10 (meias estrelas)
+    val conta = utilizador
+
+    var aEditar by remember { mutableStateOf(false) }         // NOVO: modo "editar a minha crítica"
+    var aConfirmarApagar by remember { mutableStateOf(false) }  // NOVO: janela "Excluir?"
+
+    LaunchedEffect(d.id) { criticasVm.ouvir(d.id) }
+
+    // NOVO: quando a publicação TERMINA sem erro, fecha o modo de edição
+    LaunchedEffect(aPublicar) { if (!aPublicar && erro == null) aEditar = false }
+
+    if (aConfirmarApagar) {
+        AlertDialog(
+            onDismissRequest = { aConfirmarApagar = false },
+            title = { Text("Excluir crítica?") },
+            text = { Text("A tua nota e a tua crítica deixam de ser públicas.") },
+            confirmButton = {
+                TextButton(onClick = { criticasVm.apagar(d.id); aConfirmarApagar = false }) {
+                    Text("Excluir", color = Color(0xFFFF6B6B))
+                }
+            },
+            dismissButton = { TextButton(onClick = { aConfirmarApagar = false }) { Text("Cancelar") } }
+        )
+    }
+
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp)) {
         Text(
-            "COMUNIDADE", color = Color(0xFF99AABB), fontSize = 12.sp,
+            "COMUNIDADE 5MINSCREEN", color = Color(0xFF99AABB), fontSize = 12.sp,
             fontWeight = FontWeight.Bold, letterSpacing = 1.sp
         )
         MostrarEstado(estado, { criticasVm.ouvir(d.id) }) { lista ->
-            val minha = lista.firstOrNull { it.uid == conta?.uid } // a minha crítica (se já publiquei)
+            val minha = lista.firstOrNull { it.uid == conta?.uid }
+            val outras = lista.filter { it.uid != conta?.uid }
+
             ResumoNotas(lista)
+
             if (conta == null) {
                 Text(
                     "Entra no separador Perfil para publicar a tua crítica.",
                     color = Color(0xFF99AABB), fontSize = 13.sp
                 )
-            } else {
+            } else if (minha == null || aEditar) {
+                // ALTERADO: o formulário só aparece se AINDA NÃO publicaste, ou se tocaste em "Editar"
+                val cancelar: (() -> Unit)? =
+                    if (minha != null) ({ aEditar = false; criticasVm.limparErro() }) else null
                 FormularioCritica(
                     minha = minha, minhaNota = minhaNota, aPublicar = aPublicar, erro = erro,
                     aoPublicar = { texto -> criticasVm.publicar(d.id, minhaNota, texto) },
-                    aoApagar = { criticasVm.apagar(d.id) }
+                    aoCancelar = cancelar
                 )
             }
-// Só as 30 mais recentes (esta secção está dentro de um ecrã com scroll, não pode ser uma Lazy)
-            lista.take(30).forEach { c -> CartaoCritica(c, eMinha = c.uid == conta?.uid) }
+
+            // A MINHA crítica (com o menu ⋮) aparece primeiro; as dos outros a seguir
+            if (minha != null && !aEditar) {
+                CartaoCritica(
+                    minha, eMinha = true,
+                    aoEditar = { aEditar = true }, aoApagar = { aConfirmarApagar = true }
+                )
+            }
+            outras.take(30).forEach { c -> CartaoCritica(c, eMinha = false, aoEditar = {}, aoApagar = {}) }
         }
     }
 }
-// Média das notas da comunidade
+
+// Média das notas da comunidade 5minScreen (a nota vai de 1 a 10, por isso divide por 2 para dar estrelas)
 @Composable
 private fun ResumoNotas(lista: List<Critica>) {
     Row(Modifier.padding(top = 10.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         if (lista.isEmpty()) {
             Text("Ainda sem notas. Sê o primeiro!", color = Color(0xFF99AABB), fontSize = 14.sp)
         } else {
-            val media = lista.map { it.nota }.average() // soma das notas a dividir pelo número de notas
+            val media = lista.map { it.nota }.average() / 2      // ALTERADO: ÷ 2
             Icon(
                 Icons.Filled.Star, contentDescription = null,
                 tint = Color(0xFFFFD166), modifier = Modifier.size(22.dp)
@@ -76,13 +119,13 @@ private fun ResumoNotas(lista: List<Critica>) {
             Spacer(Modifier.width(6.dp))
             Text("%.1f".format(media), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(
-                " (${lista.size} ${if (lista.size == 1) "nota" else "notas"})",
+                "  / 5  ·  ${lista.size} ${if (lista.size == 1) "nota" else "notas"}",
                 color = Color(0xFF99AABB), fontSize = 13.sp
             )
         }
     }
 }
-// Caixa para escrever e publicar. Só aparece com sessão iniciada.
+
 @Composable
 private fun FormularioCritica(
     minha: Critica?,
@@ -90,11 +133,11 @@ private fun FormularioCritica(
     aPublicar: Boolean,
     erro: String?,
     aoPublicar: (String) -> Unit,
-    aoApagar: () -> Unit
+    aoCancelar: (() -> Unit)?
 ) {
-// remember(minha?.texto): se a crítica publicada mudar, o campo volta a preencher-se com ela
     var texto by remember(minha?.texto) { mutableStateOf(minha?.texto.orEmpty()) }
     val suave = Color(0xFF99AABB)
+
     Column(
         Modifier
             .fillMaxWidth()
@@ -103,11 +146,11 @@ private fun FormularioCritica(
             .padding(14.dp)
     ) {
         Text(
-            if (minha == null) "Publica a tua crítica" else "A tua crítica",
+            if (minha == null) "Publica a tua crítica" else "Editar a tua crítica",
             color = Color.White, fontWeight = FontWeight.Bold
         )
         Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("A tua nota: ", color = suave, fontSize = 13.sp)
+            Text("A tua nota:  ", color = suave, fontSize = 13.sp)
             Estrelas(minhaNota, tamanho = 18.dp)
         }
         if (minhaNota == 0) {
@@ -118,7 +161,7 @@ private fun FormularioCritica(
         }
         OutlinedTextField(
             value = texto,
-            onValueChange = { if (it.length <= 500) texto = it }, // máx. 500 caracteres (as regras exigem)
+            onValueChange = { if (it.length <= 500) texto = it },
             placeholder = { Text("Escreve a tua crítica (opcional)") },
             minLines = 2,
             maxLines = 5,
@@ -136,7 +179,7 @@ private fun FormularioCritica(
         Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = { aoPublicar(texto) },
-                enabled = !aPublicar && minhaNota in 1..5, // sem estrelas não se publica
+                enabled = !aPublicar && minhaNota in 1..10,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF00E054), contentColor = BackgroundColor
                 )
@@ -144,18 +187,19 @@ private fun FormularioCritica(
                 if (aPublicar) {
                     CircularProgressIndicator(Modifier.size(18.dp), color = BackgroundColor, strokeWidth = 2.dp)
                 } else {
-                    Text(if (minha == null) "Publicar" else "Atualizar", fontWeight = FontWeight.Bold)
+                    Text(if (minha == null) "Publicar" else "Guardar", fontWeight = FontWeight.Bold)
                 }
             }
-            if (minha != null) {
-                TextButton(onClick = aoApagar) { Text("Apagar", color = Color(0xFFFF8000)) }
+            if (aoCancelar != null) {
+                TextButton(onClick = aoCancelar) { Text("Cancelar", color = suave) }
             }
         }
     }
 }
-// Uma crítica de um utilizador (nome, estrelas, texto e data)
+
+// Uma crítica. Se for a MINHA, mostra o menu de três pontos (Editar / Excluir).
 @Composable
-private fun CartaoCritica(c: Critica, eMinha: Boolean) {
+private fun CartaoCritica(c: Critica, eMinha: Boolean, aoEditar: () -> Unit, aoApagar: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -163,6 +207,7 @@ private fun CartaoCritica(c: Critica, eMinha: Boolean) {
                 color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)
             )
             Estrelas(c.nota, tamanho = 15.dp)
+            if (eMinha) MenuCritica(aoEditar, aoApagar)
         }
         if (c.texto.isNotBlank()) {
             Text(c.texto, color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
@@ -173,5 +218,20 @@ private fun CartaoCritica(c: Critica, eMinha: Boolean) {
         )
         Spacer(Modifier.height(14.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF2C3440)))
+    }
+}
+
+// Os três pontinhos (⋮) com um menu que abre por cima
+@Composable
+private fun MenuCritica(aoEditar: () -> Unit, aoApagar: () -> Unit) {
+    var aberto by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { aberto = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = "Opções", tint = Color(0xFF99AABB))
+        }
+        DropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }) {
+            DropdownMenuItem(text = { Text("Editar") }, onClick = { aberto = false; aoEditar() })
+            DropdownMenuItem(text = { Text("Excluir") }, onClick = { aberto = false; aoApagar() })
+        }
     }
 }

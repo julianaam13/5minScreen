@@ -6,6 +6,9 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
+import android.content.Context
+import java.io.File
+import okhttp3.Cache
 
 // Interface Retrofit: cada função = um pedido HTTP
 interface TmdbService {
@@ -32,26 +35,46 @@ interface TmdbService {
     @GET("discover/movie")
     suspend fun porGenero(
         @Query("with_genres") genero: Int,
-        @Query("sort_by") ordem: String // "popularity.desc" = mais populares primeiro
+        @Query("sort_by") ordem: String, // "popularity.desc" = mais populares primeiro
+        @Query("page") pagina: Int
     ): FilmesResponse
 
     // pesquisa por texto em filmes, séries e pessoas ao mesmo tempo
     @GET("search/multi")
     suspend fun pesquisar(@Query("query") texto: String): MultiResponse
+
+    // qualquer lista com PÁGINA. lista = "popular", "top_rated", "now_playing" ou "upcoming".
+    @GET("movie/{lista}")
+    suspend fun listaPagina(@Path("lista") lista: String, @Query("page") pagina: Int): FilmesResponse
 }
 
 // Cria o Retrofit UMA só vez e reaproveita-o
 // (object = singleton; by lazy = só cria na 1.ª utilização)
 object TmdbApi {
+    //onde guardar a cache (preenchido no arranque da app, no MainActivity)
+
+    private var pastaCache: File? = null
+    fun iniciar(contexto: Context) {
+        pastaCache = contexto.applicationContext.cacheDir
+    }
     val service: TmdbService by lazy {
         val cliente = OkHttpClient.Builder()
-            .addInterceptor { chain ->                            // interceptor: mexe em TODOS os pedidos antes de saírem
+            //cache de 10 MB. Um pedido igual a outro recente vem do telemóvel.
+            .cache(pastaCache?.let { Cache(File(it, "http_tmdb"), 10L * 1024 * 1024) })
+            .addInterceptor { chain ->                         // interceptor: mexe em TODOS os pedidos antes de saírem
                 val url = chain.request().url.newBuilder()
                     .addQueryParameter("api_key", Constants.API_KEY)   // acrescenta ?api_key=...
                     .addQueryParameter("language", Constants.IDIOMA)   // acrescenta &language=pt-PT
                     .addQueryParameter("region", "PT")                 // acrescenta region=PT
                     .build()
-                chain.proceed(chain.request().newBuilder().url(url).build())  // envia o pedido já com os parâmetros
+                chain.proceed(chain.request().newBuilder().url(url).build())
+            }
+            //guarda cada resposta 10 minutos
+            .addNetworkInterceptor { chain ->
+                chain.proceed(chain.request()).newBuilder()
+                    .header("Cache-Control", "public, max-age=600")
+                    .removeHeader("Pragma")
+                    .build()
             }
             .build()
 
