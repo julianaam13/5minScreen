@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.user_int
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,6 +43,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.a5minscreen.data.Constants
+import com.example.a5minscreen.data.VistoComFilme
+import com.example.a5minscreen.viewmodel.AuthViewModel
+import com.example.a5minscreen.viewmodel.BibliotecaViewModel
+import com.example.a5minscreen.viewmodel.UtilizadorUi
 
 // PERFIL: cabeçalho com números + 3 separadores (Diário, Watchlist, Gostos)
 @Composable

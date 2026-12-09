@@ -1,4 +1,7 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.data
+
+import com.example.a5minscreen.BuildConfig
+
 // Constantes da app: endereço da API, chave e construção dos URLs das imagens
 
 object Constants {

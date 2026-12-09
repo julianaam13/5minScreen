@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.data
 
 import android.content.Context
 import okhttp3.Cache

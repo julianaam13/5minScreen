@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.user_int
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,6 +37,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.a5minscreen.data.Atividade
+import com.example.a5minscreen.data.Constants
+import com.example.a5minscreen.data.TipoAtividade
+import com.example.a5minscreen.viewmodel.BibliotecaViewModel
 
 // ATIVIDADE: tudo o que fizeste, numa lista vertical, do mais recente para o mais antigo
 @Composable

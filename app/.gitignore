@@ -1,2 +1,10 @@
-/build
+# Gradle
+.gradle/
+**/build/
+
+# API Keys e configurações locais
 local.properties
+
+# Android Studio
+.idea/
+*.iml

@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.data
 
 // liga o nome do JSON ("poster_path") ao nome Kotlin ("posterPath")
 import com.google.gson.annotations.SerializedName

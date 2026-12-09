@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.user_int
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +28,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.a5minscreen.data.FilmeEntity
+import com.example.a5minscreen.data.paraMovie
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

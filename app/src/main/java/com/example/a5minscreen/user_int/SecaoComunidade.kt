@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.user_int
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -41,6 +41,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a5minscreen.data.FilmeDetalheApi
+import com.example.a5minscreen.viewmodel.AuthViewModel
+import com.example.a5minscreen.viewmodel.BibliotecaViewModel
+import com.example.a5minscreen.viewmodel.Critica
+import com.example.a5minscreen.viewmodel.CriticasViewModel
 
 // SECÇÃO "COMUNIDADE" do Detalhe: média, formulário (só quando faz falta) e críticas.
 @Composable

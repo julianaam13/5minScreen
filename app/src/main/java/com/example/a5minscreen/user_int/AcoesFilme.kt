@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.user_int
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.a5minscreen.data.FilmeDetalheApi
+import com.example.a5minscreen.data.TIPO_GOSTO
+import com.example.a5minscreen.data.TIPO_WATCHLIST
+import com.example.a5minscreen.data.paraEntity
+import com.example.a5minscreen.viewmodel.BibliotecaViewModel
 
 // Painel do Detalhe: botões Visto / Gosto / Watchlist + classificação por estrelas (com meias estrelas)
 @Composable

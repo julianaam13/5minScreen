@@ -1,6 +1,8 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.viewmodel
 
+import android.util.Patterns
 import androidx.lifecycle.ViewModel
+import com.example.a5minscreen.data.mensagemDeErroAuth
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -82,5 +84,5 @@ class AuthViewModel : ViewModel() {
 // Converte o FirebaseUser (do Firebase) no UtilizadorUi (da interface)
 private fun FirebaseUser.paraUi() = UtilizadorUi(uid, displayName.orEmpty(), email.orEmpty())
 fun emailValido(email: String): Boolean =
-    android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
+    Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
 fun passwordValida(password: String): Boolean = password.length >= 6 // o Firebase exige no mínimo 6

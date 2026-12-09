@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.user_int
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,6 +43,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import com.example.a5minscreen.data.Constants
+import com.example.a5minscreen.data.Estado
+import com.example.a5minscreen.data.FilmeApi
+import com.example.a5minscreen.viewmodel.HomeViewModel
 import kotlinx.coroutines.delay
 
 // Modelo que a interface usa para desenhar um filme (o "id" servirá para abrir o detalhe mais tarde)

@@ -1,6 +1,8 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.a5minscreen.data.Estado
+import com.example.a5minscreen.data.mensagemDeErro
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch

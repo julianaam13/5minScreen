@@ -1,5 +1,7 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.viewmodel
 import androidx.lifecycle.ViewModel
+import com.example.a5minscreen.data.Estado
+import com.example.a5minscreen.data.mensagemDeErroBD
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError

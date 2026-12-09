@@ -1,6 +1,9 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.example.a5minscreen.data.Estado
+import com.example.a5minscreen.data.FilmeApi
+import com.example.a5minscreen.data.TmdbApi
 import kotlinx.coroutines.flow.MutableStateFlow
 
 // ViewModel da Home: vai buscar os filmes à TMDB e guarda-os. Sobrevive a rotações do ecrã.

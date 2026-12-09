@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.data
 
 import android.content.Context
 import androidx.room.Dao
@@ -15,6 +15,7 @@ import androidx.room.Relation
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import com.example.a5minscreen.user_int.Movie
 import kotlinx.coroutines.flow.Flow
 
 // ============ TABELA 1: filmes (cópia dos dados da TMDB; é igual para toda a gente) ============

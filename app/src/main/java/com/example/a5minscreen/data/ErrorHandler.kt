@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.data
 
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException

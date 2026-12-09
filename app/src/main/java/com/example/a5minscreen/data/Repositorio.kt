@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

@@ -1,4 +1,7 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.navigation
+
+import com.example.a5minscreen.R
+
 sealed class Destination(val route: String, val icon: Int, val title: String) {  // molde de um ecrã: rota, ícone, texto
     object Home     : Destination("home",     R.drawable.baseline_home_24,   "Home")       // aba 1
     object Search   : Destination("search",   R.drawable.baseline_search_24, "Pesquisa")   // aba 2

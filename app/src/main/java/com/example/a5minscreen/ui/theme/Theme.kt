@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import com.example.a5minscreen.Cores
+import com.example.a5minscreen.user_int.Cores
 // O tema do Material 3 passa a usar a NOSSA paleta. Assim, tudo o que não tem cor definida à mão
 // (janelas de diálogo, menus, botões...) já sai com o aspeto da app, e não com o do telemóvel.
 private val Esquema = darkColorScheme(

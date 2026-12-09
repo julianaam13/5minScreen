@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.user_int
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -64,6 +64,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.a5minscreen.data.Categoria
+import com.example.a5minscreen.data.Constants
+import com.example.a5minscreen.data.Estado
+import com.example.a5minscreen.data.ResultadoMultiApi
+import com.example.a5minscreen.viewmodel.PesquisaViewModel
 
 // ECRÃ DE PESQUISA. Tem 3 "modos", conforme o que o utilizador fez:
 // 1) caixa vazia + nada aberto -> EXPLORAR (categorias e géneros)

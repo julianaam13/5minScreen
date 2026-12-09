@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.user_int
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.a5minscreen.viewmodel.AuthViewModel
 
 // ECRÃ DE ENTRAR / CRIAR CONTA. Aparece dentro do separador Perfil quando não há sessão.
 @Composable

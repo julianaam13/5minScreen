@@ -1,4 +1,4 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.user_int
 import androidx.compose.ui.graphics.Color
 
 // PALETA ÚNICA da app

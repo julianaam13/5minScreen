@@ -1,7 +1,15 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.a5minscreen.data.Categoria
+import com.example.a5minscreen.data.Estado
+import com.example.a5minscreen.data.FilmeApi
+import com.example.a5minscreen.data.FilmesResponse
+import com.example.a5minscreen.data.GeneroApi
+import com.example.a5minscreen.data.ResultadoMultiApi
+import com.example.a5minscreen.data.TmdbApi
+import com.example.a5minscreen.data.mensagemDeErro
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

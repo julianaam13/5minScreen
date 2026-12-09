@@ -1,8 +1,17 @@
-package com.example.a5minscreen
+package com.example.a5minscreen.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.a5minscreen.data.AppDatabase
+import com.example.a5minscreen.data.Atividade
+import com.example.a5minscreen.data.FavoritoComFilme
+import com.example.a5minscreen.data.FilmeEntity
+import com.example.a5minscreen.data.FilmeVistoEntity
+import com.example.a5minscreen.data.Repositorio
+import com.example.a5minscreen.data.TIPO_GOSTO
+import com.example.a5minscreen.data.TIPO_WATCHLIST
+import com.example.a5minscreen.data.VistoComFilme
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

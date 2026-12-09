@@ -25,7 +25,18 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.a5minscreen.data.TmdbApi
+import com.example.a5minscreen.navigation.Destination
+import com.example.a5minscreen.navigation.ROTA_DETALHE
+import com.example.a5minscreen.navigation.rotaDetalhe
 import com.example.a5minscreen.ui.theme._5minScreenTheme
+import com.example.a5minscreen.user_int.ActivityScreen
+import com.example.a5minscreen.user_int.Cores
+import com.example.a5minscreen.user_int.DetalheScreen
+import com.example.a5minscreen.user_int.HomeScreen
+import com.example.a5minscreen.user_int.ProfileScreen
+import com.example.a5minscreen.user_int.SearchScreen
+import com.example.a5minscreen.viewmodel.HomeViewModel
 
 class MainActivity : ComponentActivity() {                   // a Activity: ponto de entrada da app
     override fun onCreate(savedInstanceState: Bundle?) {     // corre quando a app abre
@@ -64,8 +75,9 @@ fun AppNavigation(navController: NavHostController, homeVm: HomeViewModel) {
         composable(Destination.Home.route) {
             HomeScreen(
                 vm = homeVm,
-                aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id))
-            })
+                aoAbrirFilme = { id ->
+                    navController.navigate(rotaDetalhe(id))
+                })
         }
 
         composable(Destination.Search.route) {
