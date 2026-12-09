@@ -3,7 +3,20 @@ package com.example.a5minscreen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -59,7 +72,7 @@ fun DetalheScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(BackgroundColor)
+            .background(Cores.Fundo)
     ) {
         when (val e = estado) {
             is Estado.Carregando -> {
@@ -68,7 +81,7 @@ fun DetalheScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
-                        color = Color(0xFF00E054)
+                        color = Cores.Verde
                     )
                 }
             }
@@ -83,7 +96,7 @@ fun DetalheScreen(
                 ) {
                     Text(
                         e.mensagem,
-                        color = SecondaryText,
+                        color = Cores.TextoSuave,
                         textAlign = TextAlign.Center
                     )
 
@@ -178,7 +191,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
                         Brush.verticalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                BackgroundColor
+                                Cores.Fundo
                             )
                         )
                     )
@@ -199,7 +212,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
                     .width(110.dp)
                     .height(165.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF2C3440))
+                    .background(Cores.PainelClaro)
             )
 
             Column(
@@ -216,7 +229,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
                 if (infos.isNotEmpty()) {
                     Text(
                         infos,
-                        color = SecondaryText,
+                        color = Cores.TextoSuave,
                         fontSize = 14.sp
                     )
                 }
@@ -224,7 +237,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
                 if (realizador != null) {
                     Text(
                         "Realização: $realizador",
-                        color = SecondaryText,
+                        color = Cores.TextoSuave,
                         fontSize = 13.sp
                     )
                 }
@@ -236,7 +249,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
                         Icon(
                             Icons.Filled.Star,
                             contentDescription = null,
-                            tint = Color(0xFFFFD166),
+                            tint = Cores.Estrela,
                             modifier = Modifier.size(18.dp)
                         )
 
@@ -250,7 +263,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
 
                         Text(
                             " TMDB · ${d.voteCount ?: 0} votos",
-                            color = SecondaryText,
+                            color = Cores.TextoSuave,
                             fontSize = 12.sp
                         )
                     }
@@ -266,7 +279,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
         if (!d.tagline.isNullOrBlank()) {
             Text(
                 d.tagline.uppercase(),
-                color = SecondaryText,
+                color = Cores.TextoSuave,
                 fontSize = 12.sp,
                 fontStyle = FontStyle.Italic,
                 modifier = Modifier.padding(
@@ -311,7 +324,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
                         fontSize = 12.sp,
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0xFF2C3440))
+                            .background(Cores.PainelClaro)
                             .padding(
                                 horizontal = 12.dp,
                                 vertical = 6.dp
@@ -349,7 +362,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
                             Modifier
                                 .size(72.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF2C3440)),
+                                .background(Cores.PainelClaro),
                             contentAlignment = Alignment.Center
                         ) {
                             val foto = Constants.perfil(p.profilePath)
@@ -365,7 +378,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
                                 Icon(
                                     Icons.Filled.Person,
                                     contentDescription = null,
-                                    tint = SecondaryText
+                                    tint = Cores.TextoSuave
                                 )
                             }
                         }
@@ -383,7 +396,7 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
 
                         Text(
                             p.character ?: "",
-                            color = SecondaryText,
+                            color = Cores.TextoSuave,
                             fontSize = 11.sp,
                             textAlign = TextAlign.Center,
                             maxLines = 1,

@@ -2,7 +2,17 @@ package com.example.a5minscreen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+
 // ATIVIDADE: tudo o que fizeste, numa lista vertical, do mais recente para o mais antigo
 @Composable
 fun ActivityScreen(
@@ -35,7 +46,7 @@ fun ActivityScreen(
 ) {
     val itens by biblioteca.atividade.collectAsState()
     val uid by biblioteca.uidAtual.collectAsState()
-    Column(Modifier.fillMaxSize().background(BackgroundColor).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(Cores.Fundo).statusBarsPadding()) {
         Text(
             "Atividade", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
@@ -58,16 +69,16 @@ fun ActivityScreen(
 private fun ItemAtividade(a: Atividade, aoAbrir: (Int) -> Unit) {
 // Triple = 3 valores juntos. O "val (a, b, c) =" separa-os logo em 3 variáveis.
     val (icone, cor, texto) = when (a.tipo) {
-        TipoAtividade.GOSTEI -> Triple(Icons.Filled.Favorite, Color(0xFFFF8000), "Gostaste de")
+        TipoAtividade.GOSTEI -> Triple(Icons.Filled.Favorite, Cores.Laranja, "Gostaste de")
         TipoAtividade.WATCHLIST -> Triple(
             Icons.Filled.Add,
-            Color(0xFF40BCF4),
+            Cores.Azul,
             "Adicionaste à watchlist"
         )
 
         TipoAtividade.VISTO ->
-            if (a.nota != null) Triple(Icons.Filled.Star, Color(0xFF00E054), "Classificaste")
-            else Triple(Icons.Filled.CheckCircle, Color(0xFF00E054), "Viste")
+            if (a.nota != null) Triple(Icons.Filled.Star, Cores.Verde, "Classificaste")
+            else Triple(Icons.Filled.CheckCircle, Cores.Verde, "Viste")
     }
     Row(
         Modifier
@@ -83,7 +94,7 @@ private fun ItemAtividade(a: Atividade, aoAbrir: (Int) -> Unit) {
                 .width(52.dp)
                 .aspectRatio(2f / 3f)
                 .clip(RoundedCornerShape(6.dp))
-                .background(Color(0xFF2C3440))
+                .background(Cores.PainelClaro)
         )
         Column(
             Modifier.weight(1f).padding(horizontal = 14.dp),
@@ -98,9 +109,9 @@ private fun ItemAtividade(a: Atividade, aoAbrir: (Int) -> Unit) {
                 a.filme.titulo, color = Color.White, fontWeight = FontWeight.Bold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis
             )
-            Text(anoDe(a.filme.dataEstreia), color = Color(0xFF99AABB), fontSize = 12.sp)
+            Text(anoDe(a.filme.dataEstreia), color = Cores.TextoSuave, fontSize = 12.sp)
             if (a.nota != null) Estrelas(a.nota, tamanho = 16.dp)
         }
-        Text(formatarData(a.data, "d MMM"), color = Color(0xFF99AABB), fontSize = 12.sp)
+        Text(formatarData(a.data, "d MMM"), color = Cores.TextoSuave, fontSize = 12.sp)
     }
 }

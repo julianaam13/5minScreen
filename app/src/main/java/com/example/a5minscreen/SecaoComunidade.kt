@@ -1,7 +1,15 @@
 package com.example.a5minscreen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -18,7 +26,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,7 +72,7 @@ fun SecaoComunidade(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
             text = { Text("A tua nota e a tua crítica deixam de ser públicas.") },
             confirmButton = {
                 TextButton(onClick = { criticasVm.apagar(d.id); aConfirmarApagar = false }) {
-                    Text("Excluir", color = Color(0xFFFF6B6B))
+                    Text("Excluir", color = Cores.Erro)
                 }
             },
             dismissButton = { TextButton(onClick = { aConfirmarApagar = false }) { Text("Cancelar") } }
@@ -67,7 +81,7 @@ fun SecaoComunidade(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp)) {
         Text(
-            "COMUNIDADE 5MINSCREEN", color = Color(0xFF99AABB), fontSize = 12.sp,
+            "COMUNIDADE 5MINSCREEN", color = Cores.TextoSuave, fontSize = 12.sp,
             fontWeight = FontWeight.Bold, letterSpacing = 1.sp
         )
         MostrarEstado(estado, { criticasVm.ouvir(d.id) }) { lista ->
@@ -79,7 +93,7 @@ fun SecaoComunidade(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
             if (conta == null) {
                 Text(
                     "Entra no separador Perfil para publicar a tua crítica.",
-                    color = Color(0xFF99AABB), fontSize = 13.sp
+                    color = Cores.TextoSuave, fontSize = 13.sp
                 )
             } else if (minha == null || aEditar) {
                 // ALTERADO: o formulário só aparece se AINDA NÃO publicaste, ou se tocaste em "Editar"
@@ -109,18 +123,18 @@ fun SecaoComunidade(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
 private fun ResumoNotas(lista: List<Critica>) {
     Row(Modifier.padding(top = 10.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         if (lista.isEmpty()) {
-            Text("Ainda sem notas. Sê o primeiro!", color = Color(0xFF99AABB), fontSize = 14.sp)
+            Text("Ainda sem notas. Sê o primeiro!", color = Cores.TextoSuave, fontSize = 14.sp)
         } else {
             val media = lista.map { it.nota }.average() / 2      // ALTERADO: ÷ 2
             Icon(
                 Icons.Filled.Star, contentDescription = null,
-                tint = Color(0xFFFFD166), modifier = Modifier.size(22.dp)
+                tint = Cores.Estrela, modifier = Modifier.size(22.dp)
             )
             Spacer(Modifier.width(6.dp))
             Text("%.1f".format(media), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(
                 "  / 5  ·  ${lista.size} ${if (lista.size == 1) "nota" else "notas"}",
-                color = Color(0xFF99AABB), fontSize = 13.sp
+                color = Cores.TextoSuave, fontSize = 13.sp
             )
         }
     }
@@ -136,13 +150,13 @@ private fun FormularioCritica(
     aoCancelar: (() -> Unit)?
 ) {
     var texto by remember(minha?.texto) { mutableStateOf(minha?.texto.orEmpty()) }
-    val suave = Color(0xFF99AABB)
+    val suave = Cores.TextoSuave
 
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFF1F252C))
+            .background(Cores.Painel)
             .padding(14.dp)
     ) {
         Text(
@@ -156,7 +170,7 @@ private fun FormularioCritica(
         if (minhaNota == 0) {
             Text(
                 "Dá estrelas ao filme (no painel acima) para poderes publicar.",
-                color = Color(0xFFFF8000), fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp)
+                color = Cores.Laranja, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp)
             )
         }
         OutlinedTextField(
@@ -168,24 +182,24 @@ private fun FormularioCritica(
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                focusedBorderColor = Color(0xFF00E054), unfocusedBorderColor = Color(0xFF3F4A57),
-                cursorColor = Color(0xFF00E054),
+                focusedBorderColor = Cores.Verde, unfocusedBorderColor = Cores.Contorno,
+                cursorColor = Cores.Verde,
                 focusedPlaceholderColor = suave, unfocusedPlaceholderColor = suave
             )
         )
         erro?.let {
-            Text(it, color = Color(0xFFFF6B6B), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            Text(it, color = Cores.Erro, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
         }
         Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = { aoPublicar(texto) },
                 enabled = !aPublicar && minhaNota in 1..10,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00E054), contentColor = BackgroundColor
+                    containerColor = Cores.Verde, contentColor = Cores.Fundo
                 )
             ) {
                 if (aPublicar) {
-                    CircularProgressIndicator(Modifier.size(18.dp), color = BackgroundColor, strokeWidth = 2.dp)
+                    CircularProgressIndicator(Modifier.size(18.dp), color = Cores.Fundo, strokeWidth = 2.dp)
                 } else {
                     Text(if (minha == null) "Publicar" else "Guardar", fontWeight = FontWeight.Bold)
                 }
@@ -213,11 +227,11 @@ private fun CartaoCritica(c: Critica, eMinha: Boolean, aoEditar: () -> Unit, aoA
             Text(c.texto, color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
         }
         Text(
-            formatarData(c.data, "d MMM yyyy"), color = Color(0xFF99AABB),
+            formatarData(c.data, "d MMM yyyy"), color = Cores.TextoSuave,
             fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp)
         )
         Spacer(Modifier.height(14.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF2C3440)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Cores.PainelClaro))
     }
 }
 
@@ -227,7 +241,7 @@ private fun MenuCritica(aoEditar: () -> Unit, aoApagar: () -> Unit) {
     var aberto by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { aberto = true }) {
-            Icon(Icons.Filled.MoreVert, contentDescription = "Opções", tint = Color(0xFF99AABB))
+            Icon(Icons.Filled.MoreVert, contentDescription = "Opções", tint = Cores.TextoSuave)
         }
         DropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }) {
             DropdownMenuItem(text = { Text("Editar") }, onClick = { aberto = false; aoEditar() })

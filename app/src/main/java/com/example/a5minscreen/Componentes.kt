@@ -1,7 +1,14 @@
 package com.example.a5minscreen
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -11,27 +18,25 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.input.pointer.pointerInput
 
 // Mensagem centrada para listas vazias
 @Composable
 fun Vazio(texto: String) {
     Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-        Text(texto, color = Color(0xFF99AABB), textAlign = TextAlign.Center)
+        Text(texto, color = Cores.TextoSuave, textAlign = TextAlign.Center)
     }
 }
 
@@ -102,11 +107,11 @@ private fun EstrelaMeia(fracao: Float, tamanho: Dp, aoTocar: ((Boolean) -> Unit)
     ) {
         Icon(
             Icons.Outlined.Star, contentDescription = null,
-            tint = Color(0xFF3F4A57), modifier = Modifier.fillMaxSize()
+            tint = Cores.Contorno, modifier = Modifier.fillMaxSize()
         )
         if (fracao > 0f) {
             Icon(
-                Icons.Filled.Star, contentDescription = null, tint = Color(0xFF00E054),
+                Icons.Filled.Star, contentDescription = null, tint = Cores.Verde,
                 modifier = Modifier.fillMaxSize().drawWithContent {
                     clipRect(right = size.width * fracao) { this@drawWithContent.drawContent() }
                 }

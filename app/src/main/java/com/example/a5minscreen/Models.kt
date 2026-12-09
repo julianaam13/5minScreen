@@ -13,13 +13,14 @@ sealed class Estado<out T> {
 // Um filme tal como vem no JSON da TMDB
 // O @SerializedName permite associar os nomes que vêm no JSON aos nomes utilizados no Kotlin.
 data class FilmeApi(
-    val id: Int,                                                 // "id"
-    val title: String,                                           // "title"
-    val overview: String?,                                       // "overview" (sinopse)
-    @SerializedName("poster_path") val posterPath: String?,      // "poster_path": só "/abc.jpg", pode vir null
-    @SerializedName("backdrop_path") val backdropPath: String?,  // "backdrop_path": imagem larga
-    @SerializedName("release_date") val releaseDate: String?,    // "release_date": "ano-mes-dia"
-    @SerializedName("vote_average") val voteAverage: Double?     // "vote_average": 8.5
+    val id: Int,                                                // "id"
+    val title: String,                                          // "title"
+    val overview: String?,                                      // "overview" (sinopse)
+    @SerializedName("poster_path") val posterPath: String?,     // "poster_path": só "/abc.jpg", pode vir null
+    @SerializedName("backdrop_path") val backdropPath: String?, // "backdrop_path": imagem larga
+    @SerializedName("release_date") val releaseDate: String?,   // "release_date": "ano-mes-dia"
+    @SerializedName("vote_average") val voteAverage: Double?,
+    @SerializedName("vote_count") val voteCount: Int?         // nº de votos
 )
 
 // A resposta completa de uma lista: o JSON tem "results": [ {filme}, {filme}, ... ]

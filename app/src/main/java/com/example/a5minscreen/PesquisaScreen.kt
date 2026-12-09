@@ -3,11 +3,28 @@ package com.example.a5minscreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,8 +41,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,12 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 
-private val CorVerde = Color(0xFF00E054)
-
-private val CorPainel = Color(0xFF2C3440)
 // ECRÃ DE PESQUISA. Tem 3 "modos", conforme o que o utilizador fez:
 // 1) caixa vazia + nada aberto -> EXPLORAR (categorias e géneros)
 // 2) escreveu algo -> RESULTADOS (filmes ou pessoas)
@@ -61,7 +81,7 @@ fun SearchScreen(vm: PesquisaViewModel = viewModel(), aoAbrirFilme: (Int) -> Uni
     Column(
         Modifier
             .fillMaxSize()
-            .background(BackgroundColor)
+            .background(Cores.Fundo)
             .statusBarsPadding() // fica abaixo da barra de estado (modifiers, slide 17)
     ) {
         Text(
@@ -86,7 +106,7 @@ fun SearchScreen(vm: PesquisaViewModel = viewModel(), aoAbrirFilme: (Int) -> Uni
 // A caixa de texto (OutlinedTextField: aparece nos apontamentos do stor)
 @Composable
 private fun CampoPesquisa(texto: String, aoMudar: (String) -> Unit, aoLimpar: () -> Unit) {
-    val suave = Color(0xFF99AABB)
+    val suave = Cores.TextoSuave
     OutlinedTextField(
         value = texto,
         onValueChange = aoMudar,
@@ -104,8 +124,8 @@ private fun CampoPesquisa(texto: String, aoMudar: (String) -> Unit, aoLimpar: ()
         // O fundo da app é escuro, por isso definimos as cores à mão
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-            focusedBorderColor = CorVerde, unfocusedBorderColor = Color(0xFF3F4A57),
-            cursorColor = CorVerde,
+            focusedBorderColor = Cores.Verde, unfocusedBorderColor = Cores.Contorno,
+            cursorColor = Cores.Verde,
             focusedPlaceholderColor = suave, unfocusedPlaceholderColor = suave,
             focusedLeadingIconColor = suave, unfocusedLeadingIconColor = suave,
             focusedTrailingIconColor = suave, unfocusedTrailingIconColor = suave
@@ -158,7 +178,7 @@ private fun LinhaCategoria(titulo: String, aoClicar: () -> Unit) {
         Modifier.fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xFF1F252C))
+            .background(Cores.Painel)
             .clickable { aoClicar() }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -166,7 +186,7 @@ private fun LinhaCategoria(titulo: String, aoClicar: () -> Unit) {
         Text(titulo, color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
-            tint = Color(0xFF99AABB)
+            tint = Cores.TextoSuave
         )
     }
 }
@@ -175,11 +195,11 @@ private fun LinhaCategoria(titulo: String, aoClicar: () -> Unit) {
 private fun Etiqueta(texto: String, selecionada: Boolean, aoClicar: () -> Unit) {
     Text(
         texto,
-        color = if (selecionada) BackgroundColor else Color.White,
+        color = if (selecionada) Cores.Fundo else Color.White,
         fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (selecionada) CorVerde else CorPainel)
+            .background(if (selecionada) Cores.Verde else Cores.PainelClaro)
             .clickable { aoClicar() }
             .padding(horizontal = 14.dp, vertical = 8.dp)
     )
@@ -235,7 +255,7 @@ private fun FilmesDaCategoria(vm: PesquisaViewModel, categoria: Categoria, aoAbr
             if (aCarregarMais) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = CorVerde)
+                        CircularProgressIndicator(color = Cores.Verde)
                     }
                 }
             }
@@ -260,7 +280,7 @@ private fun ResultadosPesquisa(vm: PesquisaViewModel, texto: String, aoAbrirFilm
         val filtrados = lista.filter { it.mediaType == tipo }
         if (filtrados.isEmpty()) {
             Text(
-                "Sem resultados para \"$texto\".", color = Color(0xFF99AABB),
+                "Sem resultados para \"$texto\".", color = Cores.TextoSuave,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(32.dp)
             )
         } else {
@@ -289,14 +309,14 @@ private fun LinhaFilme(r: ResultadoMultiApi, aoClicar: () -> Unit) {
                 .width(56.dp)
                 .aspectRatio(2f / 3f) // altura calculada: 2 de largura para 3 de altura
                 .clip(RoundedCornerShape(6.dp))
-                .background(CorPainel)
+                .background(Cores.PainelClaro)
         )
         Column(Modifier.padding(start = 14.dp)) {
             Text(
                 r.title ?: "", color = Color.White, fontWeight = FontWeight.Bold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis
             )
-            Text("${r.releaseDate?.take(4) ?: ""}$nota", color = Color(0xFF99AABB), fontSize = 13.sp)
+            Text("${r.releaseDate?.take(4) ?: ""}$nota", color = Cores.TextoSuave, fontSize = 13.sp)
         }
     }
 }
@@ -307,7 +327,7 @@ private fun LinhaPessoa(r: ResultadoMultiApi) {
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(56.dp).clip(CircleShape).background(CorPainel), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(56.dp).clip(CircleShape).background(Cores.PainelClaro), contentAlignment = Alignment.Center) {
             val foto = Constants.perfil(r.profilePath)
             if (foto != null) {
                 AsyncImage(
@@ -315,12 +335,12 @@ private fun LinhaPessoa(r: ResultadoMultiApi) {
                     contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()
                 )
             } else {
-                Icon(Icons.Filled.Person, contentDescription = null, tint = Color(0xFF99AABB))
+                Icon(Icons.Filled.Person, contentDescription = null, tint = Cores.TextoSuave)
             }
         }
         Column(Modifier.padding(start = 14.dp)) {
             Text(r.name ?: "", color = Color.White, fontWeight = FontWeight.Bold)
-            Text(nomeDoDepartamento(r.departamento), color = Color(0xFF99AABB), fontSize = 13.sp)
+            Text(nomeDoDepartamento(r.departamento), color = Cores.TextoSuave, fontSize = 13.sp)
         }
     }
 }
@@ -343,12 +363,12 @@ fun <T> MostrarEstado(
     when (estado) {
         is Estado.Carregando -> Box(
             Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center
-        ) { CircularProgressIndicator(color = CorVerde) }
+        ) { CircularProgressIndicator(color = Cores.Verde) }
         is Estado.Erro -> Column(
             Modifier.fillMaxWidth().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(estado.mensagem, color = Color(0xFF99AABB), textAlign = TextAlign.Center)
+            Text(estado.mensagem, color = Cores.TextoSuave, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
             Button(onClick = aoTentarDeNovo) { Text("Tentar de novo") }
         }

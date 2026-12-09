@@ -2,7 +2,19 @@ package com.example.a5minscreen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -13,8 +25,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import androidx.compose.material3.TextButton
 
 // PERFIL: cabeçalho com números + 3 separadores (Diário, Watchlist, Gostos)
 @Composable
@@ -47,18 +63,18 @@ fun ProfileScreen(
     val gostos by biblioteca.gostos.collectAsState()
     val watchlist by biblioteca.watchlist.collectAsState()
     var aba by rememberSaveable { mutableIntStateOf(0) } // separador escolhido (0, 1 ou 2)
-    Column(Modifier.fillMaxSize().background(BackgroundColor).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(Cores.Fundo).statusBarsPadding()) {
         CabecalhoPerfil(conta, vistos.size, gostos.size, watchlist.size, aoSair = auth::sair)
         TabRow(
             selectedTabIndex = aba,
-            containerColor = BackgroundColor,
-            contentColor = Color(0xFF00E054) // cor do separador ativo e do traço
+            containerColor = Cores.Fundo,
+            contentColor = Cores.Verde // cor do separador ativo e do traço
         ) {listOf("Diário", "Watchlist", "Gostos").forEachIndexed { i, titulo ->
             Tab(
                 selected = aba == i,
                 onClick = { aba = i },
                 text = { Text(titulo) },
-                unselectedContentColor = Color(0xFF99AABB)
+                unselectedContentColor = Cores.TextoSuave
             )
         }
         }
@@ -85,12 +101,12 @@ private fun CabecalhoPerfil(conta: UtilizadorUi, vistos: Int, gostos: Int, watch
 
     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(80.dp).clip(CircleShape).background(Color(0xFF00E054)),
+            Modifier.size(80.dp).clip(CircleShape).background(Cores.Verde),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Filled.Person, contentDescription = null,
-                tint = BackgroundColor, modifier = Modifier.size(46.dp)
+                tint = Cores.Fundo, modifier = Modifier.size(46.dp)
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -98,8 +114,8 @@ private fun CabecalhoPerfil(conta: UtilizadorUi, vistos: Int, gostos: Int, watch
             conta.nome.ifBlank { "O teu perfil" }, color = Color.White,
             fontSize = 20.sp, fontWeight = FontWeight.Bold
         )
-        Text(conta.email, color = Color(0xFF99AABB), fontSize = 13.sp) // NOVO
-        TextButton(onClick = aoSair) { Text("Sair", color = Color(0xFFFF8000)) }
+        Text(conta.email, color = Cores.TextoSuave, fontSize = 13.sp) // NOVO
+        TextButton(onClick = aoSair) { Text("Sair", color = Cores.Laranja) }
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             Estatistica(vistos, "Filmes")
@@ -112,7 +128,7 @@ private fun CabecalhoPerfil(conta: UtilizadorUi, vistos: Int, gostos: Int, watch
 private fun Estatistica(valor: Int, rotulo: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text("$valor", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text(rotulo.uppercase(), color = Color(0xFF99AABB), fontSize = 11.sp)
+        Text(rotulo.uppercase(), color = Cores.TextoSuave, fontSize = 11.sp)
     }
 }
 // Uma linha do diário: dia | capa | título, ano e estrelas
@@ -130,7 +146,7 @@ private fun LinhaDiario(v: VistoComFilme, aoAbrir: (Int) -> Unit) {
                 formatarData(v.visto.data, "d"), color = Color.White,
                 fontSize = 20.sp, fontWeight = FontWeight.Bold
             )
-            Text(formatarData(v.visto.data, "MMM").uppercase(), color = Color(0xFF99AABB), fontSize = 11.sp)
+            Text(formatarData(v.visto.data, "MMM").uppercase(), color = Cores.TextoSuave, fontSize = 11.sp)
         }
         AsyncImage(
             model = Constants.poster(v.filme.posterPath),
@@ -139,14 +155,14 @@ private fun LinhaDiario(v: VistoComFilme, aoAbrir: (Int) -> Unit) {
             modifier = Modifier.width(48.dp)
                 .aspectRatio(2f / 3f)
                 .clip(RoundedCornerShape(6.dp))
-                .background(Color(0xFF2C3440))
+                .background(Cores.PainelClaro)
         )
         Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 v.filme.titulo, color = Color.White, fontWeight = FontWeight.Bold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis
             )
-            Text(anoDe(v.filme.dataEstreia), color = Color(0xFF99AABB), fontSize = 12.sp)
+            Text(anoDe(v.filme.dataEstreia), color = Cores.TextoSuave, fontSize = 12.sp)
             if (v.visto.nota != null) Estrelas(v.visto.nota, tamanho = 16.dp)
         }
     }

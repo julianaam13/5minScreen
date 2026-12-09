@@ -1,7 +1,15 @@
 package com.example.a5minscreen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,8 +25,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +44,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
 // ECRÃ DE ENTRAR / CRIAR CONTA. Aparece dentro do separador Perfil quando não há sessão.
 @Composable
 fun EcraAutenticacao(auth: AuthViewModel) {
@@ -45,19 +59,19 @@ fun EcraAutenticacao(auth: AuthViewModel) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(BackgroundColor)
+            .background(Cores.Fundo)
             .statusBarsPadding()
             .verticalScroll(rememberScrollState()) // com o teclado aberto o ecrã não cabe: scroll
             .padding(horizontal = 24.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            Modifier.size(72.dp).clip(CircleShape).background(Color(0xFF00E054)),
+            Modifier.size(72.dp).clip(CircleShape).background(Cores.Verde),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Filled.Person, contentDescription = null,
-                tint = BackgroundColor, modifier = Modifier.size(42.dp)
+                tint = Cores.Fundo, modifier = Modifier.size(42.dp)
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -67,7 +81,7 @@ fun EcraAutenticacao(auth: AuthViewModel) {
         )
         Text(
             "Com conta podes publicar notas e críticas visíveis a todos.",
-            color = SecondaryText, fontSize = 13.sp, textAlign = TextAlign.Center,
+            color = Cores.TextoSuave, fontSize = 13.sp, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 6.dp, bottom = 20.dp)
         )
         if (registo) { // o nome só é pedido no registo
@@ -79,7 +93,7 @@ fun EcraAutenticacao(auth: AuthViewModel) {
         // erro?.let { ... } só corre se erro NÃO for null
         erro?.let {
             Text(
-                it, color = Color(0xFFFF6B6B), fontSize = 13.sp, textAlign = TextAlign.Center,
+                it, color = Cores.Erro, fontSize = 13.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
@@ -91,11 +105,11 @@ fun EcraAutenticacao(auth: AuthViewModel) {
             enabled = !aProcessar, // desativado enquanto espera (evita cliques repetidos)
             modifier = Modifier.fillMaxWidth().height(50.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF00E054), contentColor = BackgroundColor
+                containerColor = Cores.Verde, contentColor = Cores.Fundo
             )
         ) {
             if (aProcessar) {
-                CircularProgressIndicator(Modifier.size(22.dp), color = BackgroundColor, strokeWidth = 2.dp)
+                CircularProgressIndicator(Modifier.size(22.dp), color = Cores.Fundo, strokeWidth = 2.dp)
             } else {
                 Text(if (registo) "Criar conta" else "Entrar", fontWeight = FontWeight.Bold)
             }
@@ -103,7 +117,7 @@ fun EcraAutenticacao(auth: AuthViewModel) {
         TextButton(onClick = { registo = !registo; auth.limparErro() }) {
             Text(
                 if (registo) "Já tens conta? Entrar" else "Ainda não tens conta? Criar conta",
-                color = Color(0xFF40BCF4)
+                color = Cores.Azul
             )
         }
     }
@@ -118,7 +132,7 @@ private fun CampoTexto(
     acao: ImeAction,
     escondido: Boolean = false
 ) {
-    val suave = Color(0xFF99AABB)
+    val suave = Cores.TextoSuave
     OutlinedTextField(
         value = valor,
         onValueChange = aoMudar,
@@ -130,9 +144,9 @@ private fun CampoTexto(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-            focusedBorderColor = Color(0xFF00E054), unfocusedBorderColor = Color(0xFF3F4A57),
-            focusedLabelColor = Color(0xFF00E054), unfocusedLabelColor = suave,
-            cursorColor = Color(0xFF00E054)
+            focusedBorderColor = Cores.Verde, unfocusedBorderColor = Cores.Contorno,
+            focusedLabelColor = Cores.Verde, unfocusedLabelColor = suave,
+            cursorColor = Cores.Verde
         )
     )
 }

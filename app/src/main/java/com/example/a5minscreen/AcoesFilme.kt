@@ -2,7 +2,14 @@ package com.example.a5minscreen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -35,7 +42,7 @@ fun PainelAcoes(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
     if (uid == null) {
         Text(
             "Entra no separador Perfil para marcar como visto, dar gosto e classificar.",
-            color = Color(0xFF99AABB), fontSize = 13.sp, textAlign = TextAlign.Center,
+            color = Cores.TextoSuave, fontSize = 13.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(20.dp)
         )
         return
@@ -56,21 +63,21 @@ fun PainelAcoes(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color(0xFF1F252C))
+                .background(Cores.Painel)
                 .padding(vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             Acao(
                 if (visto != null) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
-                "Visto", visto != null, Color(0xFF00E054)
+                "Visto", visto != null, Cores.Verde
             ) { biblioteca.alternarVisto(filme) }
             Acao(
                 if (gostei) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                "Gosto", gostei, Color(0xFFFF8000)
+                "Gosto", gostei, Cores.Laranja
             ) { biblioteca.alternarGosto(filme) }
             Acao(
                 if (naWatchlist) Icons.Filled.Check else Icons.Filled.Add,
-                "Watchlist", naWatchlist, Color(0xFF40BCF4)
+                "Watchlist", naWatchlist, Cores.Azul
             ) { biblioteca.alternarWatchlist(filme) }
         }
 
@@ -79,7 +86,7 @@ fun PainelAcoes(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "A TUA CLASSIFICAÇÃO", color = Color(0xFF99AABB),
+                "A TUA CLASSIFICAÇÃO", color = Cores.TextoSuave,
                 fontSize = 12.sp, fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(8.dp))
@@ -94,7 +101,7 @@ fun PainelAcoes(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
             )
             Text(
                 "Metade esquerda da estrela = meia estrela. Toca na mesma nota para a remover.",
-                color = Color(0xFF99AABB), fontSize = 11.sp, textAlign = TextAlign.Center,
+                color = Cores.TextoSuave, fontSize = 11.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
@@ -103,7 +110,7 @@ fun PainelAcoes(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
 
 @Composable
 private fun Acao(icone: ImageVector, texto: String, ativo: Boolean, cor: Color, aoClicar: () -> Unit) {
-    val corAtual = if (ativo) cor else Color(0xFF99AABB)
+    val corAtual = if (ativo) cor else Cores.TextoSuave
     Column(
         Modifier
             .clip(RoundedCornerShape(8.dp))

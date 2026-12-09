@@ -3,30 +3,29 @@ package com.example.a5minscreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import com.example.a5minscreen.ui.theme._5minScreenTheme
-
-import androidx.navigation.compose.rememberNavController
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.BottomNavigation
 import androidx.compose.material.BottomNavigationItem
 import androidx.compose.material.Icon
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.navigation.NavType
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.a5minscreen.ui.theme._5minScreenTheme
 
 class MainActivity : ComponentActivity() {                   // a Activity: ponto de entrada da app
     override fun onCreate(savedInstanceState: Bundle?) {     // corre quando a app abre
@@ -101,7 +100,7 @@ fun AppNavigation(navController: NavHostController, homeVm: HomeViewModel) {
 
 @Composable
 fun BottomNavigationBar(navController: NavController, appItems: List<Destination>) {
-    BottomNavigation(backgroundColor = Color(0xFF14181C), contentColor = Color.White) {
+    BottomNavigation(backgroundColor = Cores.Fundo, contentColor = Color.White) {
         val backStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute =
             backStackEntry?.destination?.route              // rota ativa (pode ser null)

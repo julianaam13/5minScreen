@@ -1,14 +1,14 @@
 package com.example.a5minscreen
 
+import android.content.Context
+import okhttp3.Cache
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
-import android.content.Context
 import java.io.File
-import okhttp3.Cache
 
 // Interface Retrofit: cada função = um pedido HTTP
 interface TmdbService {

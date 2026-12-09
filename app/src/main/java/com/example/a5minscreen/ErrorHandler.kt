@@ -1,13 +1,14 @@
 package com.example.a5minscreen
 
-import retrofit2.HttpException
-import java.io.IOException
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.database.DatabaseError
+import retrofit2.HttpException
+import java.io.IOException
+
 fun mensagemDeErro(e: Exception): String = when (e) {
     is HttpException ->
         if (e.code() == 401)

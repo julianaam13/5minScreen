@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme._5minScreen" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme._5minScreen" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF14181C</item> <!-- NOVO: fundo escuro desde o 1.º frame -->
+    </style>
+
 </resources>

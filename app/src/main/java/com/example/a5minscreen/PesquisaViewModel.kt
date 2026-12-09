@@ -29,7 +29,7 @@ class PesquisaViewModel : ViewModel() {
     init { carregarGeneros() }
 
     fun carregarGeneros() {
-        carregar(generos) { api.generos().genres }
+        carregarEstado(generos) { api.generos().genres }
     }
 
     fun pesquisar(texto: String) {
@@ -52,7 +52,7 @@ class PesquisaViewModel : ViewModel() {
         }
     }
 
-    // ALTERADO: abre a categoria e carrega só a PÁGINA 1.
+    // abre a categoria e carrega só a PÁGINA 1.
     fun abrirCategoria(categoria: Categoria?) {
         jobCategoria?.cancel()                       // abandona qualquer pedido da categoria anterior
         categoriaAberta.value = categoria
@@ -79,7 +79,7 @@ class PesquisaViewModel : ViewModel() {
         }
     }
 
-    // NOVO: carrega a página SEGUINTE e junta-a à lista (o ecrã chama isto quando chegas ao fim).
+    // carrega a página SEGUINTE e junta-a à lista (o ecrã chama isto quando chegas ao fim).
     fun carregarMais() {
         val categoria = categoriaAberta.value ?: return
         val atual = filmesDaCategoria.value
@@ -111,19 +111,5 @@ class PesquisaViewModel : ViewModel() {
         Categoria.EmCartaz -> api.listaPagina("now_playing", pagina)
         Categoria.Brevemente -> api.listaPagina("upcoming", pagina)
         is Categoria.Genero -> api.porGenero(categoria.id, "popularity.desc", pagina)
-    }
-
-    private fun <T> carregar(destino: MutableStateFlow<Estado<T>>, pedido: suspend () -> T) {
-        destino.value = Estado.Carregando
-        viewModelScope.launch {
-            val resultado: Estado<T> = try {
-                Estado.Ok(pedido())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Estado.Erro(mensagemDeErro(e))
-            }
-            destino.value = resultado
-        }
     }
 }
