@@ -37,9 +37,11 @@ import com.example.a5minscreen.user_int.HomeScreen
 import com.example.a5minscreen.user_int.ProfileScreen
 import com.example.a5minscreen.user_int.SearchScreen
 import com.example.a5minscreen.viewmodel.HomeViewModel
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 class MainActivity : ComponentActivity() {                   // a Activity: ponto de entrada da app
     override fun onCreate(savedInstanceState: Bundle?) {     // corre quando a app abre
+        installSplashScreen()
         super.onCreate(savedInstanceState)                   // obrigatório: deixa o Android fazer a sua parte
         TmdbApi.iniciar(applicationContext)
         setContent {                                         // "aqui dentro está o interface em Compose"

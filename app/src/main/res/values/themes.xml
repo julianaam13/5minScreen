@@ -5,4 +5,10 @@
         <item name="android:windowBackground">#FF14181C</item> <!-- NOVO: fundo escuro desde o 1.º frame -->
     </style>
 
+    <style name="Theme._5minScreen.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#14181C</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme._5minScreen</item>
+    </style>
+
 </resources>

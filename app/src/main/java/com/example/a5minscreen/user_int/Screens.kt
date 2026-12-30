@@ -1,9 +1,12 @@
+
 package com.example.a5minscreen.user_int
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,18 +21,30 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -38,18 +53,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import com.example.a5minscreen.data.Constants
 import com.example.a5minscreen.data.Estado
 import com.example.a5minscreen.data.FilmeApi
 import com.example.a5minscreen.viewmodel.HomeViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-// Modelo que a interface usa para desenhar um filme (o "id" servirá para abrir o detalhe mais tarde)
+// Modelo que a interface usa para desenhar um filme
 data class Movie(
     val id: Int,
     val title: String,
@@ -61,17 +72,20 @@ data class Movie(
 fun FilmeApi.paraMovie() = Movie(
     id = id,
     title = title,
-    posterUrl = Constants.poster(posterPath) ?: "",  // junta "https://image.tmdb.org/t/p/w342" ao "/abc.jpg"
+    posterUrl = Constants.poster(posterPath) ?: "",
     rating = voteAverage
-        ?.takeIf { it > 0 }     // "sem avalições se for = 0.0
+        ?.takeIf { it > 0 }
         ?.let { "%.1f".format(it) }
         ?: "Sem avaliações"
 )
 
 // HOME SCREEN
 @Composable
-fun HomeScreen(vm: HomeViewModel = viewModel(), aoAbrirFilme: (Int) -> Unit = {}) {                      // viewModel() cria (ou reutiliza) o HomeViewModel
-    val populares by vm.populares.collectAsState()                      // observa o estado: quando muda, o ecrã redesenha-se
+fun HomeScreen(
+    vm: HomeViewModel = viewModel(),
+    aoAbrirFilme: (Int) -> Unit = {}
+) {
+    val populares by vm.populares.collectAsState()
     val melhores by vm.melhores.collectAsState()
     val emCartaz by vm.emCartaz.collectAsState()
     val brevemente by vm.brevemente.collectAsState()
@@ -92,8 +106,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), aoAbrirFilme: (Int) -> Unit = {}
             verticalArrangement = Arrangement.spacedBy(30.dp)
         ) {
 
-            // Título da página
-            // o filme mais popular em grande
+            // Filme em destaque
             item { Destaque(populares, aoAbrirFilme) }
 
             // Filmes populares
@@ -116,7 +129,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), aoAbrirFilme: (Int) -> Unit = {}
                 )
             }
 
-            // Em Cartaz
+            // Em cartaz
             item {
                 MovieSection(
                     title = "Em Cartaz",
@@ -135,12 +148,11 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), aoAbrirFilme: (Int) -> Unit = {}
                     aoAbrirFilme = aoAbrirFilme
                 )
             }
-
         }
     }
 }
 
-// SECÇÃO DE FILMES: mostra spinner, erro ou a fila de cartazes conforme o estado
+// SECÇÃO DE FILMES
 @Composable
 fun MovieSection(
     title: String,
@@ -148,12 +160,10 @@ fun MovieSection(
     aoTentarDeNovo: () -> Unit,
     aoAbrirFilme: (Int) -> Unit
 ) {
-
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
 
-        // Título da secção
         Text(
             text = title,
             color = Color.White,
@@ -166,23 +176,35 @@ fun MovieSection(
         )
 
         when (estado) {
-            is Estado.Carregando -> Box(                                // a carregar: spinner
-                modifier = Modifier.fillMaxWidth().height(185.dp),
+            is Estado.Carregando -> Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(185.dp),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(color = Cores.Verde)
             }
 
-            is Estado.Erro -> Column(                                   // erro: mensagem + botão
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            is Estado.Erro -> Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(estado.mensagem, color = Cores.TextoSuave, textAlign = TextAlign.Center)
+                Text(
+                    estado.mensagem,
+                    color = Cores.TextoSuave,
+                    textAlign = TextAlign.Center
+                )
+
                 Spacer(modifier = Modifier.height(8.dp))
-                Button(onClick = aoTentarDeNovo) { Text("Tentar de novo") }
+
+                Button(onClick = aoTentarDeNovo) {
+                    Text("Tentar de novo")
+                }
             }
 
-            is Estado.Ok -> LazyRow(                                    // sucesso: lista horizontal de filmes
+            is Estado.Ok -> LazyRow(
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -205,27 +227,23 @@ fun MovieCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-
     Column(
-        modifier = modifier         // o tamanho vem do parâmetro (a Home continua a dar 125 dp)
-            .clickable { onClick() }
+        modifier = modifier.clickable { onClick() }
     ) {
 
-        // Cartaz
         AsyncImage(
             model = movie.posterUrl,
             contentDescription = movie.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(2f / 3f)                          // a altura acompanha a largura (cartaz 2:3)
+                .aspectRatio(2f / 3f)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Cores.PainelClaro)                 // cor de fundo enquanto a imagem não chega
+                .background(Cores.PainelClaro)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Nome do filme
         Text(
             text = movie.title,
             color = Color.White,
@@ -236,7 +254,6 @@ fun MovieCard(
             overflow = TextOverflow.Ellipsis
         )
 
-        // Classificação
         Text(
             text = "★ ${movie.rating}",
             color = Cores.Estrela,
@@ -246,108 +263,250 @@ fun MovieCard(
     }
 }
 
-// LOGÓTIPO "5min" (verde) + "Screen" (branco). Já respeita a barra de estado,
-// por isso deixa de ser preciso o espaço fixo de 55 dp.
+// LOGÓTIPO
 @Composable
 fun Logotipo() {
-    Row(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp)) {
-        Text("5min", color = Cores.Verde, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-        Text("Screen", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+    Row(
+        Modifier
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 16.dp)
+    ) {
+        Text(
+            "5min",
+            color = Cores.Verde,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+
+        Text(
+            "Screen",
+            color = Color.White,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
     }
 }
 
-// Quantos votos um filme precisa para a sua nota contar no destaque
+// Quantos votos um filme precisa para a nota contar no destaque
 private const val MIN_VOTOS = 300
 
-// Os 5 filmes do destaque: entre os populares, os de nota mais alta (com imagem e votos suficientes)
+// Escolhe os 5 filmes com melhor classificação
 private fun escolherDestaques(lista: List<FilmeApi>): List<FilmeApi> {
     val comImagem = lista.filter { it.backdropPath != null }
     val fiaveis = comImagem.filter { (it.voteCount ?: 0) >= MIN_VOTOS }
-    val base = if (fiaveis.size >= 5) fiaveis else comImagem      // se houver poucos, usa os que há
-    return base.sortedByDescending { it.voteAverage ?: 0.0 }.take(5)
+    val base = if (fiaveis.size >= 5) fiaveis else comImagem
+
+    return base
+        .sortedByDescending { it.voteAverage ?: 0.0 }
+        .take(5)
 }
 
-// DESTAQUE: um slideshow (HorizontalPager) com os 5 melhores, que avança sozinho
+// DESTAQUE: slideshow com avanço automático
 @Composable
-private fun Destaque(estado: Estado<List<FilmeApi>>, aoAbrir: (Int) -> Unit) {
+private fun Destaque(
+    estado: Estado<List<FilmeApi>>,
+    aoAbrir: (Int) -> Unit
+) {
     if (estado !is Estado.Ok) return
-    val destaques = remember(estado.dados) { escolherDestaques(estado.dados) }
+
+    val destaques = remember(estado.dados) {
+        escolherDestaques(estado.dados)
+    }
+
     if (destaques.isEmpty()) return
 
-    // O "estado" do slideshow: sabe em que página está e se está a ser arrastado
-    val pagina = rememberPagerState(pageCount = { destaques.size })
+    // Estado do slideshow
+    val pagina = rememberPagerState(
+        pageCount = { destaques.size }
+    )
 
-    // AVANÇO AUTOMÁTICO: espera 4,5 s e passa à seguinte (volta ao 1.º no fim).
-    // Se estás a arrastar, não faz nada. Quando páras, a espera recomeça.
+    // Escopo para executar as animações das setas
+    val escopo = rememberCoroutineScope()
+
+    // Avanço automático a cada 4,5 segundos
     LaunchedEffect(destaques.size) {
         while (true) {
             delay(4500)
 
             if (!pagina.isScrollInProgress) {
-                val proximaPagina = (pagina.currentPage + 1) % destaques.size
+                val proximaPagina =
+                    (pagina.currentPage + 1) % destaques.size
+
                 pagina.animateScrollToPage(proximaPagina)
             }
         }
     }
 
-    Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f)) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .aspectRatio(16f / 10f)
+    ) {
         HorizontalPager(
             state = pagina,
-            beyondViewportPageCount = 1,                  // já prepara o slide seguinte (sem piscar)
+            beyondViewportPageCount = 1,
             modifier = Modifier.fillMaxSize()
-        ) { i -> Slide(destaques[i], aoAbrir) }
+        ) { i ->
+            Slide(destaques[i], aoAbrir)
+        }
 
+        // Seta para o slide anterior
+        SetaSlide(
+            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            Alignment.CenterStart
+        ) {
+            escopo.launch {
+                pagina.animateScrollToPage(
+                    (pagina.currentPage - 1 + destaques.size) % destaques.size
+                )
+            }
+        }
+
+        // Seta para o slide seguinte
+        SetaSlide(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            Alignment.CenterEnd
+        ) {
+            escopo.launch {
+                pagina.animateScrollToPage(
+                    (pagina.currentPage + 1) % destaques.size
+                )
+            }
+        }
+
+        // Indicadores da página atual
         Indicadores(
-            total = destaques.size, atual = pagina.currentPage,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)
+            total = destaques.size,
+            atual = pagina.currentPage,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 12.dp)
         )
     }
 }
 
-// UM slide: imagem de fundo, degradê e texto
+// UM SLIDE: imagem de fundo, degradê e texto
 @Composable
-private fun Slide(filme: FilmeApi, aoAbrir: (Int) -> Unit) {
-    Box(Modifier.fillMaxSize().background(Cores.PainelClaro).clickable { aoAbrir(filme.id) }) {
+private fun Slide(
+    filme: FilmeApi,
+    aoAbrir: (Int) -> Unit
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Cores.PainelClaro)
+            .clickable { aoAbrir(filme.id) }
+    ) {
         AsyncImage(
-            model = Constants.fundo(filme.backdropPath), contentDescription = filme.title,
-            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()
+            model = Constants.fundo(filme.backdropPath),
+            contentDescription = filme.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
         )
+
         Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(colors = listOf(Color.Transparent, Cores.Fundo))
-            )
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            Cores.Fundo
+                        )
+                    )
+                )
         )
+
         Column(
-            Modifier.align(Alignment.BottomStart)
-                .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 34.dp)
+            Modifier
+                .align(Alignment.BottomStart)
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = 20.dp,
+                    bottom = 34.dp
+                )
         ) {
             Text(
-                "EM DESTAQUE", color = Cores.Verde, fontSize = 12.sp,
-                fontWeight = FontWeight.Bold, letterSpacing = 1.sp
+                "EM DESTAQUE",
+                color = Cores.Verde,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp
             )
+
             Text(
-                filme.title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold,
-                maxLines = 2, overflow = TextOverflow.Ellipsis
+                filme.title,
+                color = Color.White,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
-            val nota = filme.voteAverage?.takeIf { it > 0 }?.let { "★ " + "%.1f".format(it) } ?: ""
-            Text("$nota  ${filme.releaseDate?.take(4) ?: ""}", color = Cores.TextoSuave, fontSize = 14.sp)
+
+            val nota = filme.voteAverage
+                ?.takeIf { it > 0 }
+                ?.let { "★ " + "%.1f".format(it) }
+                ?: ""
+
+            Text(
+                "$nota  ${filme.releaseDate?.take(4) ?: ""}",
+                color = Cores.TextoSuave,
+                fontSize = 14.sp
+            )
         }
     }
 }
 
-// Os pontinhos em baixo: o da página atual fica comprido e verde
+// SETAS DO SLIDESHOW
 @Composable
-private fun Indicadores(total: Int, atual: Int, modifier: Modifier = Modifier) {
+private fun BoxScope.SetaSlide(
+    icone: ImageVector,
+    posicao: Alignment,
+    aoClicar: () -> Unit
+) {
+    IconButton(
+        onClick = aoClicar,
+        modifier = Modifier
+            .align(posicao)
+            .padding(8.dp)
+            .background(
+                Color.Black.copy(alpha = 0.35f),
+                CircleShape
+            )
+    ) {
+        Icon(
+            imageVector = icone,
+            contentDescription = null,
+            tint = Color.White
+        )
+    }
+}
+
+// INDICADORES DO SLIDESHOW
+@Composable
+private fun Indicadores(
+    total: Int,
+    atual: Int,
+    modifier: Modifier = Modifier
+) {
     Row(modifier) {
         repeat(total) { i ->
-            val largura by animateDpAsState(if (i == atual) 20.dp else 6.dp, label = "ponto")
+            val largura by animateDpAsState(
+                if (i == atual) 20.dp else 6.dp,
+                label = "ponto"
+            )
+
             Box(
                 Modifier
                     .padding(horizontal = 3.dp)
                     .width(largura)
                     .height(6.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(if (i == atual) Cores.Verde else Color.White.copy(alpha = 0.4f))
+                    .background(
+                        if (i == atual) Cores.Verde
+                        else Color.White.copy(alpha = 0.4f)
+                    )
             )
         }
     }

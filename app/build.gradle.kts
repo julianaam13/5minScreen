@@ -110,4 +110,7 @@ dependencies {
 
     // Realtime Database (notas e críticas públicas)
     implementation("com.google.firebase:firebase-database")
+
+    // Ecrã de abertura (splash)
+    implementation("androidx.core:core-splashscreen:1.0.1")
 }

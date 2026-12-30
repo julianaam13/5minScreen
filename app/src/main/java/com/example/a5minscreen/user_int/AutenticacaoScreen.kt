@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -49,14 +50,22 @@ import com.example.a5minscreen.viewmodel.AuthViewModel
 // ECRÃ DE ENTRAR / CRIAR CONTA. Aparece dentro do separador Perfil quando não há sessão.
 @Composable
 fun EcraAutenticacao(auth: AuthViewModel) {
-// registo = false -> "Entrar"; registo = true -> "Criar conta" (o mesmo ecrã serve para os dois)
+    // registo = false -> "Entrar"; registo = true -> "Criar conta" (o mesmo ecrã serve para os dois)
     var registo by rememberSaveable { mutableStateOf(false) }
     var nome by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
-// remember (e não rememberSaveable): assim a password não fica guardada
+    // remember (e não rememberSaveable): assim a password não fica guardada
     var password by remember { mutableStateOf("") }
     val aProcessar by auth.aProcessar.collectAsState()
     val erro by auth.erro.collectAsState()
+
+    // O que acontece ao carregar no botão OU no Enter. Se já está a processar, não faz nada.
+    val enviar: () -> Unit = {
+        if (!aProcessar) {
+            if (registo) auth.registar(nome, email, password) else auth.entrar(email, password)
+        }
+    }
+
     Column(
         Modifier
             .fillMaxSize()
@@ -89,7 +98,10 @@ fun EcraAutenticacao(auth: AuthViewModel) {
             CampoTexto(nome, { nome = it }, "Nome", KeyboardType.Text, ImeAction.Next)
         }
         CampoTexto(email, { email = it }, "Email", KeyboardType.Email, ImeAction.Next)
-        CampoTexto(password, { password = it }, "Password", KeyboardType.Password, ImeAction.Done, true)
+        CampoTexto(                                          // CORRIGIDO: leva o enviar
+            password, { password = it }, "Password", KeyboardType.Password,
+            ImeAction.Done, escondido = true, aoConfirmar = enviar
+        )
 
         // erro?.let { ... } só corre se erro NÃO for null
         erro?.let {
@@ -100,9 +112,7 @@ fun EcraAutenticacao(auth: AuthViewModel) {
         }
         Spacer(Modifier.height(16.dp))
         Button(
-            onClick = {
-                if (registo) auth.registar(nome, email, password) else auth.entrar(email, password)
-            },
+            onClick = enviar,                                // CORRIGIDO: a mesma ação que o Enter
             enabled = !aProcessar, // desativado enquanto espera (evita cliques repetidos)
             modifier = Modifier.fillMaxWidth().height(50.dp),
             colors = ButtonDefaults.buttonColors(
@@ -123,6 +133,7 @@ fun EcraAutenticacao(auth: AuthViewModel) {
         }
     }
 }
+
 // Uma caixa de texto com o estilo escuro da app. O último parâmetro esconde o texto (password).
 @Composable
 private fun CampoTexto(
@@ -131,7 +142,8 @@ private fun CampoTexto(
     etiqueta: String,
     teclado: KeyboardType,
     acao: ImeAction,
-    escondido: Boolean = false
+    escondido: Boolean = false,
+    aoConfirmar: () -> Unit = {}                             // o que fazer com o Enter / “Concluído”
 ) {
     val suave = Cores.TextoSuave
     OutlinedTextField(
@@ -141,6 +153,7 @@ private fun CampoTexto(
         singleLine = true,
         visualTransformation = if (escondido) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions.Default.copy(keyboardType = teclado, imeAction = acao),
+        keyboardActions = KeyboardActions(onDone = { aoConfirmar() }),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         colors = OutlinedTextFieldDefaults.colors(
