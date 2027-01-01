@@ -68,6 +68,7 @@ import com.example.a5minscreen.data.Categoria
 import com.example.a5minscreen.data.Constants
 import com.example.a5minscreen.data.Estado
 import com.example.a5minscreen.data.ResultadoMultiApi
+import com.example.a5minscreen.data.paraMovie
 import com.example.a5minscreen.viewmodel.PesquisaViewModel
 
 // ECRÃ DE PESQUISA. Tem 3 "modos", conforme o que o utilizador fez:

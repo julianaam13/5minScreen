@@ -56,28 +56,11 @@ import coil.compose.AsyncImage
 import com.example.a5minscreen.data.Constants
 import com.example.a5minscreen.data.Estado
 import com.example.a5minscreen.data.FilmeApi
+import com.example.a5minscreen.data.Movie
+import com.example.a5minscreen.data.paraMovie
 import com.example.a5minscreen.viewmodel.HomeViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-// Modelo que a interface usa para desenhar um filme
-data class Movie(
-    val id: Int,
-    val title: String,
-    val posterUrl: String,
-    val rating: String
-)
-
-// Converte o filme da API (FilmeApi) no modelo da interface (Movie)
-fun FilmeApi.paraMovie() = Movie(
-    id = id,
-    title = title,
-    posterUrl = Constants.poster(posterPath) ?: "",
-    rating = voteAverage
-        ?.takeIf { it > 0 }
-        ?.let { "%.1f".format(it) }
-        ?: "Sem avaliações"
-)
 
 // HOME SCREEN
 @Composable
