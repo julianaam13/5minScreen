@@ -40,6 +40,9 @@ import com.example.a5minscreen.user_int.EcraPerfil
 import com.example.a5minscreen.user_int.EcraPesquisa
 import com.example.a5minscreen.viewmodel.HomeViewModel
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.example.a5minscreen.viewmodel.AutenticacaoViewModel
+import com.example.a5minscreen.viewmodel.BibliotecaViewModel
+import com.example.a5minscreen.viewmodel.PesquisaViewModel
 
 class MainActivity : ComponentActivity() {                   // a Activity: ponto de entrada da app
     override fun onCreate(savedInstanceState: Bundle?) {     // corre quando a app abre
@@ -57,21 +60,32 @@ class MainActivity : ComponentActivity() {                   // a Activity: pont
 @Composable
 fun MainProgram() {
     val navController = rememberNavController()
-    val homeVm: HomeViewModel = viewModel() // um só HomeViewModel para toda a app
+    // criados UMA vez: mudar de aba deixa de os recriar
+    val homeVm: HomeViewModel = viewModel()
+    val pesquisaVm: PesquisaViewModel = viewModel()
+    val bibliotecaVm: BibliotecaViewModel = viewModel()
+    val autVm: AutenticacaoViewModel = viewModel()
 
     Scaffold(
+        backgroundColor = Cores.Fundo,
         bottomBar = {
             BarraNavegacao(navController, Destino.toList)
         }
     ) { padding ->
         Box(Modifier.padding(padding)) {
-            NavegacaoApp(navController, homeVm)
+            NavegacaoApp(navController, homeVm, pesquisaVm, bibliotecaVm, autVm)
         }
     }
 }
 
 @Composable
-fun NavegacaoApp(navController: NavHostController, homeVm: HomeViewModel) {
+fun NavegacaoApp(
+    navController: NavHostController,
+    homeVm: HomeViewModel,
+    pesquisaVm: PesquisaViewModel,
+    bibliotecaVm: BibliotecaViewModel,
+    autVm: AutenticacaoViewModel
+) {
     NavHost(
         navController = navController,
         startDestination = Destino.Home.route,
@@ -87,14 +101,14 @@ fun NavegacaoApp(navController: NavHostController, homeVm: HomeViewModel) {
         }
 
         composable(Destino.Pesquisa.route) {
-            EcraPesquisa(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
+            EcraPesquisa(vm = pesquisaVm, aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
         }
 
         composable(Destino.Atividade.route) {
-            EcraAtividade(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
+            EcraAtividade(biblioteca = bibliotecaVm, aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
         }
         composable(Destino.Perfil.route) {
-            EcraPerfil(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
+            EcraPerfil(biblioteca = bibliotecaVm, auth = autVm, aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
         }
 
         // Ecrã de detalhe
@@ -108,6 +122,7 @@ fun NavegacaoApp(navController: NavHostController, homeVm: HomeViewModel) {
         ) { entrada ->
             EcraDetalhe(
                 filmeId = entrada.arguments?.getInt("filmeId") ?: 0,
+                biblioteca = bibliotecaVm,
                 aoVoltar = {
                     navController.popBackStack()
                 }

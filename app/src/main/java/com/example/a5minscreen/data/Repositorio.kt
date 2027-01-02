@@ -46,7 +46,18 @@ class Repositorio(db: AppDatabase) {
             favoritoDao.remover(uid, filme.id, tipo)
         } else {
             val agora = System.currentTimeMillis()
-            favoritoDao.inserir(FavoritoEntity(uid = uid, filmeId = filme.id, tipo = tipo, data = agora))
+            favoritoDao.inserir(
+                FavoritoEntity(
+                    uid = uid,
+                    filmeId = filme.id,
+                    tipo = tipo,
+                    data = agora
+                )
+            )
+            // dar "gosto" também marca como visto (se ainda não estiver), sem mexer na nota
+            if (tipo == TIPO_GOSTO && vistoDao.obter(uid, filme.id) == null) {
+                vistoDao.guardar(FilmeVistoEntity(uid, filme.id, null, agora))
+            }
         }
     }
 

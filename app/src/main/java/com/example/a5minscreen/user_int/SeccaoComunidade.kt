@@ -64,12 +64,12 @@ fun SeccaoComunidade(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
 
     var aEditar by remember { mutableStateOf(false) }         // NOVO: modo "editar a minha crítica"
     var aConfirmarApagar by remember { mutableStateOf(false) }  // NOVO: janela "Excluir?"
+    var aEscrever by remember { mutableStateOf(false) }
 
     LaunchedEffect(d.id) { criticasVm.ouvir(d.id) }
 
-    // NOVO: quando a publicação TERMINA sem erro, fecha o modo de edição
-    LaunchedEffect(aPublicar) { if (!aPublicar && erro == null) aEditar = false }
-
+    // quando a publicação TERMINA sem erro, fecha o modo de edição
+    LaunchedEffect(aPublicar) { if (!aPublicar && erro == null) { aEditar = false; aEscrever = false } }
     if (aConfirmarApagar) {
         AlertDialog(
             onDismissRequest = { aConfirmarApagar = false },
@@ -100,10 +100,19 @@ fun SeccaoComunidade(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
                     "Entra no separador Perfil para publicar a tua crítica.",
                     color = Cores.TextoSuave, fontSize = 13.sp
                 )
+            } else if (minha == null && !aEscrever) {
+                Button(
+                    onClick = { aEscrever = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Cores.Verde, contentColor = Cores.Fundo
+                    )
+                ) { Text("Escrever crítica", fontWeight = FontWeight.Bold) }
             } else if (minha == null || aEditar) {
-                // ALTERADO: o formulário só aparece se AINDA NÃO publicaste, ou se tocaste em "Editar"
-                val cancelar: (() -> Unit)? =
-                    if (minha != null) ({ aEditar = false; criticasVm.limparErro() }) else null
+                val cancelar: () -> Unit = {
+                    if (minha != null) aEditar = false else aEscrever = false
+                    criticasVm.limparErro()
+                }
                 FormularioCritica(
                     minha = minha, minhaNota = minhaNota, aPublicar = aPublicar, erro = erro,
                     aoPublicar = { texto -> criticasVm.publicar(d.id, minhaNota, texto) },
