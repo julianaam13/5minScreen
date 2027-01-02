@@ -121,6 +121,10 @@ interface FilmeVistoDao {
     @Transaction
     @Query("SELECT * FROM filmes_vistos WHERE uid = :uid ORDER BY data DESC")
     fun listar(uid: String): Flow<List<VistoComFilme>>
+
+    // AVG = média. Só conta os filmes com nota (nota IS NOT NULL). Sem notas devolve null.
+    @Query("SELECT AVG(nota) FROM filmes_vistos WHERE uid = :uid AND nota IS NOT NULL")
+    fun mediaNotas(uid: String): Flow<Double?>
 }
 
 // ===================== A base de dados =====================

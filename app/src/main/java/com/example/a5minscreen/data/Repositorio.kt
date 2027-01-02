@@ -19,6 +19,7 @@ class Repositorio(db: AppDatabase) {
     fun gostos(uid: String): Flow<List<FavoritoComFilme>> = favoritoDao.listar(uid, TIPO_GOSTO)
     fun watchlist(uid: String): Flow<List<FavoritoComFilme>> = favoritoDao.listar(uid, TIPO_WATCHLIST)
     fun vistos(uid: String): Flow<List<VistoComFilme>> = vistoDao.listar(uid)
+    fun mediaNotas(uid: String): Flow<Double?> = vistoDao.mediaNotas(uid)
 
     fun atividade(uid: String): Flow<List<Atividade>> =
         combine(gostos(uid), watchlist(uid), vistos(uid)) { g, w, v ->

@@ -53,6 +53,11 @@ class BibliotecaViewModel(application: Application) : AndroidViewModel(applicati
         .flatMapLatest { uid -> if (uid == null) flowOf(emptyList<VistoComFilme>()) else repo.vistos(uid) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    // Média das tuas notas (1 a 10 = meias estrelas). null = ainda não classificaste nada.
+    val mediaNotas = uidAtual
+        .flatMapLatest { uid -> if (uid == null) flowOf<Double?>(null) else repo.mediaNotas(uid) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     val atividade = uidAtual
         .flatMapLatest { uid -> if (uid == null) flowOf(emptyList<Atividade>()) else repo.atividade(uid) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

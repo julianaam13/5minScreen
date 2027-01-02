@@ -67,9 +67,10 @@ fun ProfileScreen(
     val vistos by biblioteca.vistos.collectAsState()
     val gostos by biblioteca.gostos.collectAsState()
     val watchlist by biblioteca.watchlist.collectAsState()
+    val media by biblioteca.mediaNotas.collectAsState()
     var aba by rememberSaveable { mutableIntStateOf(0) } // separador escolhido (0, 1 ou 2)
     Column(Modifier.fillMaxSize().background(Cores.Fundo).statusBarsPadding()) {
-        CabecalhoPerfil(conta, vistos.size, gostos.size, watchlist.size, aoSair = auth::sair)
+        CabecalhoPerfil(conta, vistos.size, gostos.size, watchlist.size, media, aoSair = auth::sair)
         TabRow(
             selectedTabIndex = aba,
             containerColor = Cores.Fundo,
@@ -102,7 +103,9 @@ fun ProfileScreen(
     }
 }
 @Composable
-private fun CabecalhoPerfil(conta: UtilizadorUi, vistos: Int, gostos: Int, watchlist: Int, aoSair: () -> Unit) {
+private fun CabecalhoPerfil(
+    conta: UtilizadorUi, vistos: Int, gostos: Int, watchlist: Int, media: Double?, aoSair: () -> Unit
+) {
 
     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
@@ -123,16 +126,18 @@ private fun CabecalhoPerfil(conta: UtilizadorUi, vistos: Int, gostos: Int, watch
         TextButton(onClick = aoSair) { Text("Sair", color = Cores.Laranja) }
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Estatistica(vistos, "Filmes")
-            Estatistica(gostos, "Gostos")
-            Estatistica(watchlist, "Watchlist")
+            Estatistica("$vistos", "Filmes")
+            // a nota vai de 1 a 10 (meias estrelas): dividimos por 2 para mostrar em estrelas
+            Estatistica(media?.let { "%.1f★".format(it / 2) } ?: "—", "Média")
+            Estatistica("$gostos", "Gostos")
+            Estatistica("$watchlist", "Watchlist")
         }
     }
 }
 @Composable
-private fun Estatistica(valor: Int, rotulo: String) {
+private fun Estatistica(valor: String, rotulo: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("$valor", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(valor, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(rotulo.uppercase(), color = Cores.TextoSuave, fontSize = 11.sp)
     }
 }
