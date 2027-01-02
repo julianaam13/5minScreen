@@ -20,3 +20,7 @@ fun rotaDetalhe(id: Int) = "detalhe/$id" // rotaDetalhe(155) -> "detalhe/155"
 // rota do ecrã de uma pessoa (ator). {pessoaId} é o argumento da rota
 const val ROTA_PESSOA = "pessoa/{pessoaId}"
 fun rotaPessoa(id: Int) = "pessoa/$id"
+
+// rota do ecrã dos filmes de um género (aberto a partir do Detalhe)
+const val ROTA_GENERO = "genero/{generoId}/{nome}"
+fun rotaGenero(id: Int, nome: String) = "genero/$id/${android.net.Uri.encode(nome)}"

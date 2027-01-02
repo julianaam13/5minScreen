@@ -30,6 +30,8 @@ import androidx.navigation.navArgument
 import com.example.a5minscreen.data.TmdbApi
 import com.example.a5minscreen.navigation.Destino
 import com.example.a5minscreen.navigation.ROTA_DETALHE
+import com.example.a5minscreen.navigation.ROTA_GENERO
+import com.example.a5minscreen.navigation.rotaGenero
 import com.example.a5minscreen.navigation.ROTA_PESSOA
 import com.example.a5minscreen.navigation.rotaPessoa
 import com.example.a5minscreen.navigation.rotaDetalhe
@@ -40,6 +42,7 @@ import com.example.a5minscreen.user_int.EcraDetalhe
 import com.example.a5minscreen.user_int.EcraHome
 import com.example.a5minscreen.user_int.EcraPerfil
 import com.example.a5minscreen.user_int.EcraArtista
+import com.example.a5minscreen.user_int.EcraGenero
 import com.example.a5minscreen.user_int.EcraPesquisa
 import com.example.a5minscreen.viewmodel.HomeViewModel
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -129,7 +132,26 @@ fun NavegacaoApp(
                 aoVoltar = {
                     navController.popBackStack()
                 },
-                aoAbrirPessoa = { id -> navController.navigate(rotaPessoa(id)) }
+                aoAbrirPessoa = { id -> navController.navigate(rotaPessoa(id)) },
+                // ecrã próprio de género, por cima do Detalhe: "voltar" regressa ao filme
+                aoAbrirGenero = { id, nome -> navController.navigate(rotaGenero(id, nome)) }
+            )
+        }
+
+        // Ecrã dos filmes de um género (vem do Detalhe)
+        composable(
+            route = ROTA_GENERO,
+            arguments = listOf(
+                navArgument("generoId") { type = NavType.IntType },
+                navArgument("nome") { type = NavType.StringType }
+            )
+        ) { entrada ->
+            EcraGenero(
+                generoId = entrada.arguments?.getInt("generoId") ?: 0,
+                // Uri.decode é inofensivo se o nome já vier descodificado
+                nome = android.net.Uri.decode(entrada.arguments?.getString("nome") ?: ""),
+                aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) },
+                aoVoltar = { navController.popBackStack() }
             )
         }
 

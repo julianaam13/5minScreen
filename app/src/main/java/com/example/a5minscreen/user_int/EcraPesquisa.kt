@@ -100,7 +100,7 @@ fun EcraPesquisa(vm: PesquisaViewModel = viewModel(), aoAbrirFilme: (Int) -> Uni
         val categoriaAtual = categoria
         when {
             texto.isNotBlank() -> ResultadosPesquisa(vm, texto, aoAbrirFilme)
-            categoriaAtual != null -> FilmesDaCategoria(vm, categoriaAtual, aoAbrirFilme)
+            categoriaAtual != null -> FilmesDaCategoria(vm, categoriaAtual, aoAbrirFilme) { vm.abrirCategoria(null) }
             else -> Explorar(vm)
         }
     }
@@ -206,16 +206,39 @@ private fun Etiqueta(texto: String, selecionada: Boolean, aoClicar: () -> Unit) 
             .padding(horizontal = 14.dp, vertical = 8.dp)
     )
 }
+// ECRÃ DE GÉNERO: aberto ao tocar num género no Detalhe. É um ecrã próprio na pilha
+// (Home > Detalhe > Género), por isso "voltar" regressa sempre ao ecrã anterior.
+// O viewModel() aqui dentro é criado para ESTE ecrã, independente do da aba Pesquisa.
+@Composable
+fun EcraGenero(generoId: Int, nome: String, aoAbrirFilme: (Int) -> Unit, aoVoltar: () -> Unit) {
+    val vm: PesquisaViewModel = viewModel()
+    val categoria = remember(generoId, nome) { Categoria.Genero(generoId, nome) }
+    // só carrega da primeira vez; ao regressar de um filme, a lista já lá está
+    LaunchedEffect(generoId) {
+        if (vm.categoriaAberta.value == null) vm.abrirCategoria(categoria)
+    }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Cores.Fundo)
+            .statusBarsPadding()
+    ) {
+        FilmesDaCategoria(vm, categoria, aoAbrirFilme, aoVoltar)
+    }
+}
+
 // modo 3: filmes de uma categoria (grelha de 3 colunas)
 @Composable
-private fun FilmesDaCategoria(vm: PesquisaViewModel, categoria: Categoria, aoAbrirFilme: (Int) -> Unit) {
+private fun FilmesDaCategoria(
+    vm: PesquisaViewModel, categoria: Categoria, aoAbrirFilme: (Int) -> Unit, aoVoltar: () -> Unit
+) {
 
     val filmes by vm.filmesDaCategoria.collectAsState()
     val temMais by vm.temMais.collectAsState()
     val aCarregarMais by vm.aCarregarMais.collectAsState()
 
     Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { vm.abrirCategoria(null) }) {
+        IconButton(onClick = aoVoltar) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar", tint = Color.White)
         }
         Text(categoria.titulo, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)

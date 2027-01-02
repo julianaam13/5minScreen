@@ -67,6 +67,7 @@ fun EcraDetalhe(
     filmeId: Int, // chega pela rota (detalhe/{filmeId})
     aoVoltar: () -> Unit,
     aoAbrirPessoa: (Int) -> Unit = {},
+    aoAbrirGenero: (Int, String) -> Unit = { _, _ -> },
     biblioteca: BibliotecaViewModel = viewModel(),  // os dados guardados no Room
     vm: DetalheViewModel = viewModel()
 ) {
@@ -120,7 +121,7 @@ fun EcraDetalhe(
                 }
             }
 
-            is Estado.Ok -> ConteudoDetalhe(e.dados, biblioteca, ondeVer, aoAbrirPessoa)
+            is Estado.Ok -> ConteudoDetalhe(e.dados, biblioteca, ondeVer, aoAbrirPessoa, aoAbrirGenero)
         }
 
         // Botão "voltar" por cima de tudo
@@ -148,7 +149,8 @@ private fun ConteudoDetalhe(
     d: FilmeDetalheApi,
     biblioteca: BibliotecaViewModel,
     ondeVer: Estado<PlataformasPais?>,
-    aoAbrirPessoa: (Int) -> Unit
+    aoAbrirPessoa: (Int) -> Unit,
+    aoAbrirGenero: (Int, String) -> Unit
 ) {
 
     // Procura o realizador na equipa
@@ -340,6 +342,7 @@ private fun ConteudoDetalhe(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
                             .background(Cores.PainelClaro)
+                            .clickable { aoAbrirGenero(g.id, g.name) }   // abre os filmes deste género
                             .padding(
                                 horizontal = 12.dp,
                                 vertical = 6.dp
