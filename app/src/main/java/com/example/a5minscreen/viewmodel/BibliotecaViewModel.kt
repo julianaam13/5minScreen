@@ -8,6 +8,7 @@ import com.example.a5minscreen.data.Atividade
 import com.example.a5minscreen.data.FavoritoComFilme
 import com.example.a5minscreen.data.FilmeEntity
 import com.example.a5minscreen.data.FilmeVistoEntity
+import com.example.a5minscreen.data.OrdemVistos
 import com.example.a5minscreen.data.Repositorio
 import com.example.a5minscreen.data.TIPO_GOSTO
 import com.example.a5minscreen.data.TIPO_WATCHLIST
@@ -17,6 +18,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -51,6 +53,16 @@ class BibliotecaViewModel(application: Application) : AndroidViewModel(applicati
 
     val vistos = uidAtual
         .flatMapLatest { uid -> if (uid == null) flowOf(emptyList<VistoComFilme>()) else repo.vistos(uid) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // Ordem escolhida para o diário (o ecrã muda-a; a lista refaz-se sozinha)
+    val ordemVistos = MutableStateFlow(OrdemVistos.RECENTES)
+
+    // O diário JÁ ORDENADO pela base de dados (ORDER BY no DAO), conforme a conta e a ordem
+    val vistosOrdenados = combine(uidAtual, ordemVistos) { uid, ordem -> uid to ordem }
+        .flatMapLatest { (uid, ordem) ->
+            if (uid == null) flowOf(emptyList<VistoComFilme>()) else repo.vistosOrdenados(uid, ordem)
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Média das tuas notas (1 a 10 = meias estrelas). null = ainda não classificaste nada.

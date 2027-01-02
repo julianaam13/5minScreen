@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.a5minscreen.data.Constants
+import com.example.a5minscreen.data.OrdemVistos
 import com.example.a5minscreen.data.VistoComFilme
 import com.example.a5minscreen.viewmodel.AuthViewModel
 import com.example.a5minscreen.viewmodel.BibliotecaViewModel
@@ -68,6 +69,8 @@ fun ProfileScreen(
     val gostos by biblioteca.gostos.collectAsState()
     val watchlist by biblioteca.watchlist.collectAsState()
     val media by biblioteca.mediaNotas.collectAsState()
+    val diario by biblioteca.vistosOrdenados.collectAsState() // diário já ordenado
+    val ordem by biblioteca.ordemVistos.collectAsState()
     var aba by rememberSaveable { mutableIntStateOf(0) } // separador escolhido (0, 1 ou 2)
     Column(Modifier.fillMaxSize().background(Cores.Fundo).statusBarsPadding()) {
         CabecalhoPerfil(conta, vistos.size, gostos.size, watchlist.size, media, aoSair = auth::sair)
@@ -89,8 +92,24 @@ fun ProfileScreen(
                 if (vistos.isEmpty()) {
                     Vazio("O teu diário está vazio.\nMarca filmes como vistos para os veres aqui.")
                 } else {
-                    LazyColumn(Modifier.fillMaxSize()) {
-                        items(vistos) { v -> LinhaDiario(v, aoAbrirFilme) }
+                    Column {
+                        Row(Modifier.padding(horizontal = 12.dp)) {
+                            TextButton(onClick = { biblioteca.ordemVistos.value = OrdemVistos.RECENTES }) {
+                                Text(
+                                    "Mais recentes",
+                                    color = if (ordem == OrdemVistos.RECENTES) Cores.Verde else Cores.TextoSuave
+                                )
+                            }
+                            TextButton(onClick = { biblioteca.ordemVistos.value = OrdemVistos.MELHOR_NOTA }) {
+                                Text(
+                                    "Melhor nota",
+                                    color = if (ordem == OrdemVistos.MELHOR_NOTA) Cores.Verde else Cores.TextoSuave
+                                )
+                            }
+                        }
+                        LazyColumn(Modifier.fillMaxSize()) {
+                            items(diario) { v -> LinhaDiario(v, aoAbrirFilme) }
+                        }
                     }
                 }
             1 ->

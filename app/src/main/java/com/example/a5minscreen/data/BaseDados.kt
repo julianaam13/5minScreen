@@ -122,6 +122,11 @@ interface FilmeVistoDao {
     @Query("SELECT * FROM filmes_vistos WHERE uid = :uid ORDER BY data DESC")
     fun listar(uid: String): Flow<List<VistoComFilme>>
 
+    // Mesmo diário, mas com as MELHORES NOTAS primeiro (sem nota fica no fim) e, em empate, o mais recente.
+    @Transaction
+    @Query("SELECT * FROM filmes_vistos WHERE uid = :uid ORDER BY nota DESC, data DESC")
+    fun listarPorNota(uid: String): Flow<List<VistoComFilme>>
+
     // AVG = média. Só conta os filmes com nota (nota IS NOT NULL). Sem notas devolve null.
     @Query("SELECT AVG(nota) FROM filmes_vistos WHERE uid = :uid AND nota IS NOT NULL")
     fun mediaNotas(uid: String): Flow<Double?>
