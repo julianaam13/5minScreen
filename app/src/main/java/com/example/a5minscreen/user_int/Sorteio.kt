@@ -48,7 +48,7 @@ fun BotaoSorteio(filmes: List<FilmeEntity>, aoAbrir: (Int) -> Unit) {
         AlertDialog(
             onDismissRequest = { sorteado = null },
             containerColor = Cores.Painel,
-            title = { Text("Esta noite vês...", color = Color.White) },
+            title = { Text("Hoje vês...", color = Color.White) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     AsyncImage(

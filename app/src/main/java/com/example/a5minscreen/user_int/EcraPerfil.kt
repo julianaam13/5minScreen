@@ -1,5 +1,14 @@
 package com.example.a5minscreen.user_int
 
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -71,6 +80,7 @@ fun EcraPerfil(
     val media by biblioteca.mediaNotas.collectAsState()
     val diario by biblioteca.vistosOrdenados.collectAsState() // diário já ordenado
     val ordem by biblioteca.ordemVistos.collectAsState()
+    val notaMinima by biblioteca.notaMinima.collectAsState()
     var aba by rememberSaveable { mutableIntStateOf(0) } // separador escolhido (0, 1 ou 2)
     Column(Modifier.fillMaxSize().background(Cores.Fundo).statusBarsPadding()) {
         CabecalhoPerfil(conta, vistos.size, gostos.size, watchlist.size, media, aoSair = auth::sair)
@@ -93,22 +103,26 @@ fun EcraPerfil(
                     Vazio("O teu diário está vazio.\nMarca filmes como vistos para os veres aqui.")
                 } else {
                     Column {
-                        Row(Modifier.padding(horizontal = 12.dp)) {
-                            TextButton(onClick = { biblioteca.ordemVistos.value = OrdemVistos.RECENTES }) {
-                                Text(
-                                    "Mais recentes",
-                                    color = if (ordem == OrdemVistos.RECENTES) Cores.Verde else Cores.TextoSuave
-                                )
+                        // Ordem à esquerda e o botão de filtro (funil) à direita, na mesma linha
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OpcaoFiltro("Mais recentes", ordem == OrdemVistos.RECENTES) {
+                                biblioteca.ordemVistos.value = OrdemVistos.RECENTES
                             }
-                            TextButton(onClick = { biblioteca.ordemVistos.value = OrdemVistos.MELHOR_NOTA }) {
-                                Text(
-                                    "Melhor nota",
-                                    color = if (ordem == OrdemVistos.MELHOR_NOTA) Cores.Verde else Cores.TextoSuave
-                                )
+                            OpcaoFiltro("Melhor nota", ordem == OrdemVistos.MELHOR_NOTA) {
+                                biblioteca.ordemVistos.value = OrdemVistos.MELHOR_NOTA
                             }
+                            Spacer(Modifier.weight(1f)) // empurra o funil para a direita
+                            MenuFiltroNota(notaMinima) { biblioteca.notaMinima.value = it }
                         }
-                        LazyColumn(Modifier.fillMaxSize()) {
-                            items(diario) { v -> LinhaDiario(v, aoAbrirFilme) }
+                        if (diario.isEmpty()) {
+                            Vazio("Nenhum filme com esta nota.")
+                        } else {
+                            LazyColumn(Modifier.fillMaxSize()) {
+                                items(diario) { v -> LinhaDiario(v, aoAbrirFilme) }
+                            }
                         }
                     }
                 }
@@ -199,3 +213,54 @@ private fun LinhaDiario(v: VistoComFilme, aoAbrir: (Int) -> Unit) {
         }
     }
 }
+
+// Um botão de texto que fica verde quando está ativo (usado na ordem e no filtro do Diário)
+@Composable
+private fun OpcaoFiltro(texto: String, ativo: Boolean, aoClicar: () -> Unit) {
+    TextButton(onClick = aoClicar) {
+        Text(texto, color = if (ativo) Cores.Verde else Cores.TextoSuave)
+    }
+}
+
+// O botão do funil: abre uma lista com as notas a filtrar. Fica verde quando há um filtro ativo.
+@Composable
+private fun MenuFiltroNota(notaMinima: Int, aoEscolher: (Int) -> Unit) {
+    var aberto by remember { mutableStateOf(false) }
+    // (texto, nota mínima): a nota vai de 1 a 10, por isso 10 = 5 estrelas, 8 = 4 estrelas, 6 = 3 estrelas
+    val opcoes = listOf(
+        "Todas as notas" to 0,
+        "5 estrelas" to 10,
+        "4 estrelas ou mais" to 8,
+        "3 estrelas ou mais" to 6
+    )
+    Box {
+        IconButton(onClick = { aberto = true }) {
+            Icon(
+                IconeFiltro, contentDescription = "Filtrar por nota",
+                tint = if (notaMinima != 0) Cores.Verde else Cores.TextoSuave
+            )
+        }
+        DropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }) {
+            opcoes.forEach { (texto, minimo) ->
+                DropdownMenuItem(
+                    text = { Text(texto) },
+                    onClick = { aoEscolher(minimo); aberto = false },
+                    trailingIcon = {
+                        if (notaMinima == minimo) Icon(Icons.Filled.Check, contentDescription = null, tint = Cores.Verde)
+                    }
+                )
+            }
+        }
+    }
+}
+
+// O desenho do funil (o ícone "filtrar"). Desenhado à mão para não precisar de mais bibliotecas.
+private val IconeFiltro: ImageVector = ImageVector.Builder(
+    name = "Filtro", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f
+).apply {
+    path(fill = SolidColor(Color.Black)) {
+        moveTo(10f, 18f); horizontalLineToRelative(4f); verticalLineToRelative(-2f); horizontalLineToRelative(-4f); close()
+        moveTo(3f, 6f); verticalLineToRelative(2f); horizontalLineToRelative(18f); verticalLineTo(6f); close()
+        moveTo(6f, 13f); horizontalLineToRelative(12f); verticalLineToRelative(-2f); horizontalLineTo(6f); close()
+    }
+}.build()

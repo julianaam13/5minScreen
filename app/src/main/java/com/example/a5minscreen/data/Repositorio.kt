@@ -22,8 +22,9 @@ class Repositorio(db: AppDatabase) {
     fun gostos(uid: String): Flow<List<FavoritoComFilme>> = favoritoDao.listar(uid, TIPO_GOSTO)
     fun watchlist(uid: String): Flow<List<FavoritoComFilme>> = favoritoDao.listar(uid, TIPO_WATCHLIST)
     fun vistos(uid: String): Flow<List<VistoComFilme>> = vistoDao.listar(uid)
-    fun vistosOrdenados(uid: String, ordem: OrdemVistos): Flow<List<VistoComFilme>> =
-        if (ordem == OrdemVistos.MELHOR_NOTA) vistoDao.listarPorNota(uid) else vistoDao.listar(uid)
+    fun vistosOrdenados(uid: String, ordem: OrdemVistos, minimo: Int): Flow<List<VistoComFilme>> =
+        if (ordem == OrdemVistos.MELHOR_NOTA) vistoDao.listarPorNotaFiltrado(uid, minimo)
+        else vistoDao.listarFiltrado(uid, minimo)
     fun mediaNotas(uid: String): Flow<Double?> = vistoDao.mediaNotas(uid)
 
     fun atividade(uid: String): Flow<List<Atividade>> =

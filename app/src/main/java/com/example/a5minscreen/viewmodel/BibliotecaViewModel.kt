@@ -59,9 +59,12 @@ class BibliotecaViewModel(application: Application) : AndroidViewModel(applicati
     val ordemVistos = MutableStateFlow(OrdemVistos.RECENTES)
 
     // O diário JÁ ORDENADO pela base de dados (ORDER BY no DAO), conforme a conta e a ordem
-    val vistosOrdenados = combine(uidAtual, ordemVistos) { uid, ordem -> uid to ordem }
-        .flatMapLatest { (uid, ordem) ->
-            if (uid == null) flowOf(emptyList<VistoComFilme>()) else repo.vistosOrdenados(uid, ordem)
+    // Filtro do diário: nota mínima (0 = todos, 8 = 4 estrelas ou mais, 10 = 5 estrelas)
+    val notaMinima = MutableStateFlow(0)
+
+    val vistosOrdenados = combine(uidAtual, ordemVistos, notaMinima) { uid, ordem, minimo -> Triple(uid, ordem, minimo) }
+        .flatMapLatest { (uid, ordem, minimo) ->
+            if (uid == null) flowOf(emptyList<VistoComFilme>()) else repo.vistosOrdenados(uid, ordem, minimo)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
