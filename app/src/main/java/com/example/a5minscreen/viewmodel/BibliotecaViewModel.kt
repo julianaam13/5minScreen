@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -61,6 +62,18 @@ class BibliotecaViewModel(application: Application) : AndroidViewModel(applicati
     // O diário JÁ ORDENADO pela base de dados (ORDER BY no DAO), conforme a conta e a ordem
     // Filtro do diário: nota mínima (0 = todos, 8 = 4 estrelas ou mais, 10 = 5 estrelas)
     val notaMinima = MutableStateFlow(0)
+
+    // Volta à ordem e ao filtro iniciais do diário
+    fun reporFiltros() {
+        notaMinima.value = 0
+        ordemVistos.value = OrdemVistos.RECENTES
+    }
+
+    // Se a conta muda (entrar, sair, trocar de conta), os filtros voltam ao início.
+    // (drop(1) ignora o valor inicial; este init tem de ficar DEPOIS das linhas acima)
+    init {
+        viewModelScope.launch { uidAtual.drop(1).collect { reporFiltros() } }
+    }
 
     val vistosOrdenados = combine(uidAtual, ordemVistos, notaMinima) { uid, ordem, minimo -> Triple(uid, ordem, minimo) }
         .flatMapLatest { (uid, ordem, minimo) ->

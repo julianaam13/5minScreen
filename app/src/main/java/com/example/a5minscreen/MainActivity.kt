@@ -72,7 +72,7 @@ fun MainProgram() {
     Scaffold(
         backgroundColor = Cores.Fundo,
         bottomBar = {
-            BarraNavegacao(navController, Destino.toList)
+            BarraNavegacao(navController, Destino.toList, aoTrocarAba = bibliotecaVm::reporFiltros)
         }
     ) { padding ->
         Box(Modifier.padding(padding)) {
@@ -148,7 +148,11 @@ fun NavegacaoApp(
 }
 
 @Composable
-fun BarraNavegacao(navController: NavController, appItems: List<Destino>) {
+fun BarraNavegacao(
+    navController: NavController,
+    appItems: List<Destino>,
+    aoTrocarAba: () -> Unit = {}
+) {
     BottomNavigation(backgroundColor = Cores.Fundo, contentColor = Color.White) {
         val backStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute =
@@ -175,11 +179,13 @@ fun BarraNavegacao(navController: NavController, appItems: List<Destino>) {
                     ) },          // texto por baixo do ícone
                 selected = selected,
                 onClick = {
-                    navController.navigate(item.route) {
-                        // volta até à Home e apaga tudo o que estava por cima (detalhe, pesquisa...).
-                        // Se tocas na Home, apaga também a própria Home e cria-a de novo ("como nova").
-                        popUpTo(Destino.Home.route) {
-                            inclusive = item.route == Destino.Home.route
+                    if (!selected) {                       // tocar na aba em que já estás não faz nada
+                        aoTrocarAba()                      // trocar de aba repõe os filtros do diário
+                        navController.navigate(item.route) {
+                            // volta até à Home e apaga tudo o que estava por cima (detalhe, pesquisa...).
+                            popUpTo(Destino.Home.route) {
+                                inclusive = item.route == Destino.Home.route
+                            }
                         }
                     }
                 }
