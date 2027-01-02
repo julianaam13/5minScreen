@@ -16,3 +16,7 @@ sealed class Destino(val route: String, val icon: Int, val title: String) {  // 
 // rota do ecrã de detalhe (fora da barra inf). {filmeId} é o argumento da rota
 const val ROTA_DETALHE = "detalhe/{filmeId}"
 fun rotaDetalhe(id: Int) = "detalhe/$id" // rotaDetalhe(155) -> "detalhe/155"
+
+// rota do ecrã de uma pessoa (ator). {pessoaId} é o argumento da rota
+const val ROTA_PESSOA = "pessoa/{pessoaId}"
+fun rotaPessoa(id: Int) = "pessoa/$id"

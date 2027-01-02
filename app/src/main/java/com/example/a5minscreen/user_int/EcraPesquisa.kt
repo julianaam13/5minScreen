@@ -347,7 +347,7 @@ private fun LinhaPessoa(r: ResultadoMultiApi) {
     }
 }
 // A TMDB devolve o departamento em inglês; traduzimos os mais comuns
-private fun nomeDoDepartamento(d: String?): String = when (d) {
+fun nomeDoDepartamento(d: String?): String = when (d) {
     "Acting" -> "Ator / Atriz"
     "Directing" -> "Realização"
     "Writing" -> "Argumento"

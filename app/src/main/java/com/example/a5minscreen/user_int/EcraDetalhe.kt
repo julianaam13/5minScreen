@@ -1,6 +1,7 @@
 package com.example.a5minscreen.user_int
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,6 +66,7 @@ import com.example.a5minscreen.viewmodel.DetalheViewModel
 fun EcraDetalhe(
     filmeId: Int, // chega pela rota (detalhe/{filmeId})
     aoVoltar: () -> Unit,
+    aoAbrirPessoa: (Int) -> Unit = {},
     biblioteca: BibliotecaViewModel = viewModel(),  // os dados guardados no Room
     vm: DetalheViewModel = viewModel()
 ) {
@@ -118,7 +120,7 @@ fun EcraDetalhe(
                 }
             }
 
-            is Estado.Ok -> ConteudoDetalhe(e.dados, biblioteca, ondeVer)
+            is Estado.Ok -> ConteudoDetalhe(e.dados, biblioteca, ondeVer, aoAbrirPessoa)
         }
 
         // Botão "voltar" por cima de tudo
@@ -145,7 +147,8 @@ fun EcraDetalhe(
 private fun ConteudoDetalhe(
     d: FilmeDetalheApi,
     biblioteca: BibliotecaViewModel,
-    ondeVer: Estado<PlataformasPais?>
+    ondeVer: Estado<PlataformasPais?>,
+    aoAbrirPessoa: (Int) -> Unit
 ) {
 
     // Procura o realizador na equipa
@@ -370,7 +373,7 @@ private fun ConteudoDetalhe(
             ) {
                 items(elenco) { p ->
                     Column(
-                        Modifier.width(80.dp),
+                        Modifier.width(80.dp).clickable { aoAbrirPessoa(p.id) },
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Box(

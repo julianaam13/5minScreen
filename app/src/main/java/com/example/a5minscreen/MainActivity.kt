@@ -30,6 +30,8 @@ import androidx.navigation.navArgument
 import com.example.a5minscreen.data.TmdbApi
 import com.example.a5minscreen.navigation.Destino
 import com.example.a5minscreen.navigation.ROTA_DETALHE
+import com.example.a5minscreen.navigation.ROTA_PESSOA
+import com.example.a5minscreen.navigation.rotaPessoa
 import com.example.a5minscreen.navigation.rotaDetalhe
 import com.example.a5minscreen.ui.theme._5minScreenTheme
 import com.example.a5minscreen.user_int.EcraAtividade
@@ -37,6 +39,7 @@ import com.example.a5minscreen.user_int.Cores
 import com.example.a5minscreen.user_int.EcraDetalhe
 import com.example.a5minscreen.user_int.EcraHome
 import com.example.a5minscreen.user_int.EcraPerfil
+import com.example.a5minscreen.user_int.EcraArtista
 import com.example.a5minscreen.user_int.EcraPesquisa
 import com.example.a5minscreen.viewmodel.HomeViewModel
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -125,7 +128,20 @@ fun NavegacaoApp(
                 biblioteca = bibliotecaVm,
                 aoVoltar = {
                     navController.popBackStack()
-                }
+                },
+                aoAbrirPessoa = { id -> navController.navigate(rotaPessoa(id)) }
+            )
+        }
+
+        // Ecrã de uma pessoa (ator)
+        composable(
+            route = ROTA_PESSOA,
+            arguments = listOf(navArgument("pessoaId") { type = NavType.IntType })
+        ) { entrada ->
+            EcraArtista(
+                pessoaId = entrada.arguments?.getInt("pessoaId") ?: 0,
+                aoVoltar = { navController.popBackStack() },
+                aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) }
             )
         }
     }

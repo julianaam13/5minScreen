@@ -39,6 +39,23 @@ data class PessoaElencoApi( // um ator do cast
     @SerializedName("profile_path") val profilePath: String? // foto
 )
 data class EquipaApi(val name: String, val job: String?) // equipa técnica
+// ===== Ator: GET person/{id} e person/{id}/movie_credits =====
+data class PessoaApi(
+    val id: Int,
+    val name: String,
+    val biography: String?,                                   // pode vir vazia em português
+    @SerializedName("profile_path") val profilePath: String?,
+    @SerializedName("known_for_department") val departamento: String?
+)
+data class FilmePessoaApi(                                    // um filme em que a pessoa entrou
+    val id: Int,
+    val title: String,
+    @SerializedName("poster_path") val posterPath: String?,
+    @SerializedName("release_date") val releaseDate: String?,
+    val popularity: Double?
+)
+data class CreditosPessoaApi(val cast: List<FilmePessoaApi>?) // filmes como ator
+
 data class CreditosApi(val cast: List<PessoaElencoApi>?, val crew: List<EquipaApi>?)
 
 data class FilmeDetalheApi( // o filme com toda a informação

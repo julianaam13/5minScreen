@@ -31,6 +31,14 @@ interface TmdbService {
     @GET("movie/{id}/watch/providers")
     suspend fun ondeVer(@Path("id") id: Int): PlataformasResponse
 
+    // dados de um ator/realizador
+    @GET("person/{id}")
+    suspend fun pessoa(@Path("id") id: Int): PessoaApi
+
+    // filmes em que essa pessoa entrou
+    @GET("person/{id}/movie_credits")
+    suspend fun filmesDaPessoa(@Path("id") id: Int): CreditosPessoaApi
+
     // lista de géneros ("Ação", "Drama"...) com os respetivos ids
     @GET("genre/movie/list")
     suspend fun generos(): GenerosResponse
