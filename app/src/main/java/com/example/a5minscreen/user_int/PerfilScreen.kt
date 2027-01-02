@@ -95,7 +95,10 @@ fun ProfileScreen(
                 }
             1 ->
                 if (watchlist.isEmpty()) Vazio("A tua watchlist está vazia.\nGuarda filmes para ver depois.")
-                else GradeFilmes(watchlist.map { it.filme }, aoAbrirFilme)
+                else Column {
+                    BotaoSorteio(watchlist.map { it.filme }, aoAbrirFilme)
+                    GradeFilmes(watchlist.map { it.filme }, aoAbrirFilme)
+                }
             else ->
                 if (gostos.isEmpty()) Vazio("Ainda não deste gosto a nenhum filme.")
                 else GradeFilmes(gostos.map { it.filme }, aoAbrirFilme)
