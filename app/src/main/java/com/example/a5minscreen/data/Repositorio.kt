@@ -55,9 +55,13 @@ class Repositorio(db: AppDatabase) {
                     data = agora
                 )
             )
-            // dar "gosto" também marca como visto (se ainda não estiver), sem mexer na nota
-            if (tipo == TIPO_GOSTO && vistoDao.obter(uid, filme.id) == null) {
-                vistoDao.guardar(FilmeVistoEntity(uid, filme.id, null, agora))
+            if (tipo == TIPO_GOSTO) {
+                // dar "gosto" também marca como visto (se ainda não estiver), sem mexer na nota
+                if (vistoDao.obter(uid, filme.id) == null) {
+                    vistoDao.guardar(FilmeVistoEntity(uid, filme.id, null, agora))
+                }
+                // e, como já viste o filme, sai da watchlist
+                favoritoDao.remover(uid, filme.id, TIPO_WATCHLIST)
             }
         }
     }
@@ -65,9 +69,13 @@ class Repositorio(db: AppDatabase) {
     suspend fun alternarVisto(uid: String, filme: FilmeEntity) {
         filmeDao.inserir(filme)
         if (vistoDao.obter(uid, filme.id) != null) {
+            // "não visto": sai o visto (e com ele a nota) e também o gosto
             vistoDao.remover(uid, filme.id)
+            favoritoDao.remover(uid, filme.id, TIPO_GOSTO)
         } else {
             vistoDao.guardar(FilmeVistoEntity(uid, filme.id, null, System.currentTimeMillis()))
+            // marcar como visto tira o filme da watchlist
+            favoritoDao.remover(uid, filme.id, TIPO_WATCHLIST)
         }
     }
 
@@ -77,5 +85,7 @@ class Repositorio(db: AppDatabase) {
         val atual = vistoDao.obter(uid, filme.id)
         val novaNota = if (atual?.nota == nota) null else nota
         vistoDao.guardar(FilmeVistoEntity(uid, filme.id, novaNota, System.currentTimeMillis()))
+        // dar uma nota também tira o filme da watchlist (já o viste)
+        if (novaNota != null) favoritoDao.remover(uid, filme.id, TIPO_WATCHLIST)
     }
 }

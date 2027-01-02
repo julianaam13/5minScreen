@@ -34,6 +34,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import com.example.a5minscreen.viewmodel.CriticasViewModel
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -176,10 +184,25 @@ private fun ConteudoDetalhe(
 
     val nota = d.voteAverage?.takeIf { it > 0 }
 
+    // Críticas públicas: UM ViewModel para o painel de estrelas e para a secção Comunidade
+    val criticasVm: CriticasViewModel = viewModel()
+    LaunchedEffect(d.id) { criticasVm.ouvir(d.id) }
+    // != null quando o painel pede "editar a crítica" com nota/gosto novos (ver PainelAcoes)
+    var pedidoEdicao by remember(d.id) { mutableStateOf<PedidoEdicao?>(null) }
+    var posicaoComunidade by remember { mutableIntStateOf(0) }
+    val scroll = rememberScrollState()
+    // quando o pedido chega, desce até à secção Comunidade para o formulário ficar à vista
+    LaunchedEffect(pedidoEdicao) {
+        if (pedidoEdicao != null) {
+            delay(150)
+            scroll.animateScrollTo(posicaoComunidade)
+        }
+    }
+
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(bottom = 32.dp)
     ) {
 
@@ -289,7 +312,7 @@ private fun ConteudoDetalhe(
         }
 
         // Visto / Gosto / Watchlist e classificação (guardados no Room)
-        PainelAcoes(d, biblioteca)
+        PainelAcoes(d, biblioteca, criticasVm) { pedido -> pedidoEdicao = pedido }
 
         // Frase de marketing
 
@@ -428,7 +451,12 @@ private fun ConteudoDetalhe(
             }
         }
         // média da comunidade, formulário e críticas dos outros utilizadores
-        SeccaoComunidade(d, biblioteca)
+        SeccaoComunidade(
+            d, biblioteca, criticasVm,
+            pedidoEdicao = pedidoEdicao,
+            aoFecharEdicao = { pedidoEdicao = null },
+            modifier = Modifier.onGloballyPositioned { posicaoComunidade = it.positionInParent().y.toInt() }
+        )
     }
 }
 

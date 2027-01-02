@@ -17,9 +17,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 data class Critica(
     val uid: String = "", // quem escreveu (o id da conta do Firebase Authentication)
     val nome: String = "", // nome mostrado (copiado do perfil na altura de publicar)
-    val nota: Int = 0, // 1 a 10 (cada ponto = meia estrela)
+    val nota: Int = 0, // 0 = sem estrelas; 1 a 10 (cada ponto = meia estrela)
+    val gosto: Boolean = false, // deu "gosto" (coração) ao filme
     val texto: String = "", // a crítica (pode ser vazia)
-    val data: Long = 0L // quando foi publicada (milissegundos)
+    val data: Long = 0L, // quando foi publicada (milissegundos). Não muda quando editas.
+    val editadaEm: Long = 0L // 0 = nunca editada; senão, quando foi editada pela última vez
 )
 // ViewModel das críticas: LÊ as críticas de um filme em tempo real e PUBLICA / APAGA a do utilizador.
 class CriticasViewModel : ViewModel() {
@@ -53,13 +55,23 @@ class CriticasViewModel : ViewModel() {
         ouvinteAtual = ouvinte
     }
 
-    // Publica (ou atualiza) a crítica do utilizador com sessão iniciada
-    fun publicar(filmeId: Int, nota: Int, texto: String) {
+    // Publica (ou atualiza) a crítica do utilizador com sessão iniciada.
+    // "original" = a crítica que já existe (se for uma edição): mantém a data e marca como editada.
+    fun publicar(filmeId: Int, nota: Int, gosto: Boolean, texto: String, original: Critica? = null) {
         val utilizador = FirebaseAuth.getInstance().currentUser
         if (utilizador == null) { erro.value = "Entra na tua conta para publicar."; return }
-        if (nota !in 1..10) { erro.value = "Dá primeiro uma classificação (estrelas)."; return } // NOVO: 1..10
+        if (nota !in 0..10) { erro.value = "Nota inválida."; return }
+        // uma crítica tem de ter ALGO: estrelas, gosto ou texto (qualquer um chega)
+        if (nota == 0 && !gosto && texto.isBlank()) {
+            erro.value = "Dá estrelas, gosto ou escreve algo para publicar."; return
+        }
         val nome = utilizador.displayName.orEmpty().ifBlank { "Anónimo" }
-        val critica = Critica(utilizador.uid, nome, nota, texto.trim(), System.currentTimeMillis())
+        val agora = System.currentTimeMillis()
+        val critica = Critica(
+            uid = utilizador.uid, nome = nome, nota = nota, gosto = gosto, texto = texto.trim(),
+            data = original?.data?.takeIf { it > 0 } ?: agora,   // editar não volta a pôr a crítica como "nova"
+            editadaEm = if (original != null) agora else 0L
+        )
         erro.value = null
         aPublicar.value = true
 // O caminho termina no uid: cada utilizador só tem UMA crítica por filme (publicar de novo atualiza)
