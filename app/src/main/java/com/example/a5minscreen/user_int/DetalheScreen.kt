@@ -52,6 +52,8 @@ import coil.compose.AsyncImage
 import com.example.a5minscreen.data.Constants
 import com.example.a5minscreen.data.Estado
 import com.example.a5minscreen.data.FilmeDetalheApi
+import com.example.a5minscreen.data.PlataformaApi
+import com.example.a5minscreen.data.PlataformasPais
 import com.example.a5minscreen.viewmodel.BibliotecaViewModel
 import com.example.a5minscreen.viewmodel.DetalheViewModel
 
@@ -69,9 +71,11 @@ fun DetalheScreen(
     // Corre ao entrar no ecrã e novamente se o ID mudar
     LaunchedEffect(filmeId) {
         vm.carregar(filmeId)
+        vm.carregarOndeVer(filmeId)
     }
 
     val estado by vm.detalhe.collectAsState()
+    val ondeVer by vm.ondeVer.collectAsState()
 
     Box(
         Modifier
@@ -114,7 +118,7 @@ fun DetalheScreen(
                 }
             }
 
-            is Estado.Ok -> ConteudoDetalhe(e.dados, biblioteca)
+            is Estado.Ok -> ConteudoDetalhe(e.dados, biblioteca, ondeVer)
         }
 
         // Botão "voltar" por cima de tudo
@@ -138,7 +142,11 @@ fun DetalheScreen(
 }
 
 @Composable
-private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
+private fun ConteudoDetalhe(
+    d: FilmeDetalheApi,
+    biblioteca: BibliotecaViewModel,
+    ondeVer: Estado<PlataformasPais?>
+) {
 
     // Procura o realizador na equipa
     val realizador = d.credits?.crew
@@ -338,6 +346,9 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
             }
         }
 
+        // ---- Onde ver (só aparece se houver dados) ----
+        OndeVer(ondeVer)
+
         // ---- Elenco ----
 
         if (elenco.isNotEmpty()) {
@@ -412,5 +423,53 @@ private fun ConteudoDetalhe(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel)
         }
         // média da comunidade, formulário e críticas dos outros utilizadores
         SecaoComunidade(d, biblioteca)
+    }
+}
+
+// ONDE VER: logótipos das plataformas em Portugal. Se a lista falhar ou vier vazia, não mostra nada.
+@Composable
+private fun OndeVer(estado: Estado<PlataformasPais?>) {
+    val pais = if (estado is Estado.Ok) estado.dados else null
+    if (pais == null) return
+    val subscricao = pais.flatrate.orEmpty()
+    // alugar e comprar juntos, sem repetir a mesma plataforma
+    val alugarComprar = (pais.rent.orEmpty() + pais.buy.orEmpty()).distinctBy { it.nome }
+    if (subscricao.isEmpty() && alugarComprar.isEmpty()) return
+
+    Text(
+        "Onde ver",
+        color = Color.White,
+        fontSize = 19.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 12.dp)
+    )
+    if (subscricao.isNotEmpty()) LinhaPlataformas("Em subscrição", subscricao)
+    if (alugarComprar.isNotEmpty()) LinhaPlataformas("Alugar ou comprar", alugarComprar)
+}
+
+@Composable
+private fun LinhaPlataformas(titulo: String, lista: List<PlataformaApi>) {
+    Text(
+        titulo,
+        color = Cores.TextoSuave,
+        fontSize = 13.sp,
+        modifier = Modifier.padding(start = 20.dp, bottom = 6.dp)
+    )
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.padding(bottom = 10.dp)
+    ) {
+        items(lista) { p ->
+            AsyncImage(
+                model = Constants.logo(p.logoPath),
+                contentDescription = p.nome,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Cores.PainelClaro)
+            )
+        }
     }
 }

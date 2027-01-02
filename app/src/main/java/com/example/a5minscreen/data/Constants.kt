@@ -12,6 +12,7 @@ object Constants {
     private const val IMG = "https://image.tmdb.org/t/p/"      // a TMDB devolve só "/abc.jpg": é preciso juntar isto à frente
     fun poster(path: String?): String? = path?.let { "${IMG}w342$it" }   // capa de tamanho médio
     fun fundo(path: String?): String? = path?.let { "${IMG}w780$it" }    // imagem larga (backdrop)
+    fun logo(path: String?): String? = path?.let { "${IMG}w92$it" }       // logótipo de plataforma
     fun perfil(path: String?): String? = path?.let { "${IMG}w185$it" }   // foto de ator
 
 }

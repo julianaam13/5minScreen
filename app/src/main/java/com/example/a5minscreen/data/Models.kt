@@ -87,6 +87,19 @@ sealed class Categoria(val titulo: String) {
     data class Genero(val id: Int, val nome: String) : Categoria(nome)
 }
 
+// ===== "Onde ver": GET movie/{id}/watch/providers =====
+// A resposta agrupa por país: {"results": {"PT": {"flatrate": [...], "rent": [...], "buy": [...]}, "ES": {...}}}
+data class PlataformaApi(
+    @SerializedName("provider_name") val nome: String,   // ex.: "Netflix"
+    @SerializedName("logo_path") val logoPath: String?
+)
+data class PlataformasPais(
+    val flatrate: List<PlataformaApi>?,   // incluído na subscrição
+    val rent: List<PlataformaApi>?,       // alugar
+    val buy: List<PlataformaApi>?         // comprar
+)
+data class PlataformasResponse(val results: Map<String, PlataformasPais>?)
+
 // ===== Modelo que a interface usa para desenhar um filme =====
 // (vive na camada data: os dados NÃO devem importar nada do ecrã)
 data class Movie(

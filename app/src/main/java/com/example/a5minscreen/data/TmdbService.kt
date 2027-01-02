@@ -27,6 +27,10 @@ interface TmdbService {
     @GET("movie/{id}")
     suspend fun detalhe(@Path("id") id: Int, @Query("append_to_response") extra: String): FilmeDetalheApi
 
+    // em que plataformas (Netflix, Disney+...) se pode ver este filme, por país
+    @GET("movie/{id}/watch/providers")
+    suspend fun ondeVer(@Path("id") id: Int): PlataformasResponse
+
     // lista de géneros ("Ação", "Drama"...) com os respetivos ids
     @GET("genre/movie/list")
     suspend fun generos(): GenerosResponse
