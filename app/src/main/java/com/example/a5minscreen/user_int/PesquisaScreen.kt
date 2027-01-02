@@ -358,26 +358,3 @@ private fun nomeDoDepartamento(d: String?): String = when (d) {
     "Production" -> "Produção"
     else -> d ?: ""
 }
-// -- Componente reutilizável: spinner / erro / conteúdo --
-// <T> = "genérico": funciona para qualquer tipo de dados (lista de filmes, de géneros, etc.)
-// "conteudo" é uma função que recebe os dados quando o estado é Ok
-@Composable
-fun <T> MostrarEstado(
-    estado: Estado<T>,
-    aoTentarDeNovo: () -> Unit,
-    conteudo: @Composable (T) -> Unit) {
-    when (estado) {
-        is Estado.Carregando -> Box(
-            Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center
-        ) { CircularProgressIndicator(color = Cores.Verde) }
-        is Estado.Erro -> Column(
-            Modifier.fillMaxWidth().padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(estado.mensagem, color = Cores.TextoSuave, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(8.dp))
-            Button(onClick = aoTentarDeNovo) { Text("Tentar de novo") }
-        }
-        is Estado.Ok -> conteudo(estado.dados)
-    }
-}

@@ -1,20 +1,29 @@
 package com.example.a5minscreen.user_int
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,13 +31,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.example.a5minscreen.data.Estado
 import com.example.a5minscreen.data.FilmeEntity
+import com.example.a5minscreen.data.Movie
 import com.example.a5minscreen.data.paraMovie
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -119,5 +137,72 @@ private fun EstrelaMeia(fracao: Float, tamanho: Dp, aoTocar: ((Boolean) -> Unit)
                 }
             )
         }
+    }
+}
+
+// CARTAZ DE FILME
+@Composable
+fun MovieCard(
+    movie: Movie,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
+) {
+    Column(
+        modifier = modifier.clickable { onClick() }
+    ) {
+
+        AsyncImage(
+            model = movie.posterUrl,
+            contentDescription = movie.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Cores.PainelClaro)
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = movie.title,
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            minLines = 2,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Text(
+            text = "★ ${movie.rating}",
+            color = Cores.Estrela,
+            fontSize = 12.sp,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }
+}
+
+// -- Componente reutilizável: spinner / erro / conteúdo --
+// <T> = "genérico": funciona para qualquer tipo de dados (lista de filmes, de géneros, etc.)
+// "conteudo" é uma função que recebe os dados quando o estado é Ok
+@Composable
+fun <T> MostrarEstado(
+    estado: Estado<T>,
+    aoTentarDeNovo: () -> Unit,
+    conteudo: @Composable (T) -> Unit) {
+    when (estado) {
+        is Estado.Carregando -> Box(
+            Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center
+        ) { CircularProgressIndicator(color = Cores.Verde) }
+        is Estado.Erro -> Column(
+            Modifier.fillMaxWidth().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(estado.mensagem, color = Cores.TextoSuave, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Button(onClick = aoTentarDeNovo) { Text("Tentar de novo") }
+        }
+        is Estado.Ok -> conteudo(estado.dados)
     }
 }
