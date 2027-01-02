@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.example.a5minscreen.data.Constants
+import com.example.a5minscreen.data.Constantes
 import com.example.a5minscreen.data.Estado
 import com.example.a5minscreen.data.FilmeApi
 import kotlinx.coroutines.delay
@@ -159,7 +159,7 @@ private fun Slide(
             .clickable { aoAbrir(filme.id) }
     ) {
         AsyncImage(
-            model = Constants.fundo(filme.backdropPath),
+            model = Constantes.fundo(filme.backdropPath),
             contentDescription = filme.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()

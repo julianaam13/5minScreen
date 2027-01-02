@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 data class UtilizadorUi(val uid: String, val nome: String, val email: String)
 // ViewModel da autenticação: registo, entrar e sair, usando o Firebase Authentication
-class AuthViewModel : ViewModel() {
+class AutenticacaoViewModel : ViewModel() {
 
     // Firebase.auth = o "porteiro" do Firebase
     private val auth = Firebase.auth
@@ -76,7 +76,7 @@ class AuthViewModel : ViewModel() {
         aProcessar.value = false
     }
     private fun falhar(e: Exception?) {
-        erro.value = mensagemDeErroAuth(e) // ErrorHandler.kt
+        erro.value = mensagemDeErroAuth(e) // Erros.kt
         aProcessar.value = false
     }
 }

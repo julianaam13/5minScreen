@@ -45,11 +45,11 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.a5minscreen.viewmodel.AuthViewModel
+import com.example.a5minscreen.viewmodel.AutenticacaoViewModel
 
 // ECRÃ DE ENTRAR / CRIAR CONTA. Aparece dentro do separador Perfil quando não há sessão.
 @Composable
-fun EcraAutenticacao(auth: AuthViewModel) {
+fun EcraAutenticacao(auth: AutenticacaoViewModel) {
     // registo = false -> "Entrar"; registo = true -> "Criar conta" (o mesmo ecrã serve para os dois)
     var registo by rememberSaveable { mutableStateOf(false) }
     var nome by rememberSaveable { mutableStateOf("") }

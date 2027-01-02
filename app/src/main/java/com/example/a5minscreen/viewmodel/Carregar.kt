@@ -20,7 +20,7 @@ fun <T> ViewModel.carregarEstado(destino: MutableStateFlow<Estado<T>>, pedido: s
         } catch (e: CancellationException) {
             throw e // cancelar não é um erro: deixa passar
         } catch (e: Exception) {
-            Estado.Erro(mensagemDeErro(e)) // correu mal: guarda a frase (ErrorHandler.kt)
+            Estado.Erro(mensagemDeErro(e)) // correu mal: guarda a frase (Erros.kt)
         }
         destino.value = resultado // 3.º: o ecrã atualiza-se sozinho
     }

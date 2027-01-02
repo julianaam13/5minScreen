@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -34,7 +32,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,10 +62,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.a5minscreen.data.Categoria
-import com.example.a5minscreen.data.Constants
-import com.example.a5minscreen.data.Estado
+import com.example.a5minscreen.data.Constantes
 import com.example.a5minscreen.data.ResultadoMultiApi
-import com.example.a5minscreen.data.paraMovie
+import com.example.a5minscreen.data.paraFilme
 import com.example.a5minscreen.viewmodel.PesquisaViewModel
 
 // ECRÃ DE PESQUISA. Tem 3 "modos", conforme o que o utilizador fez:
@@ -77,7 +73,7 @@ import com.example.a5minscreen.viewmodel.PesquisaViewModel
 // 3) tocou numa categoria -> GRELHA com os filmes dessa categoria
 
 @Composable
-fun SearchScreen(vm: PesquisaViewModel = viewModel(), aoAbrirFilme: (Int) -> Unit = {}) {
+fun EcraPesquisa(vm: PesquisaViewModel = viewModel(), aoAbrirFilme: (Int) -> Unit = {}) {
 // rememberSaveable = como o remember, mas o texto sobrevive a rotações do ecrã
     var texto by rememberSaveable { mutableStateOf("") }
     val categoria by vm.categoriaAberta.collectAsState()
@@ -149,9 +145,9 @@ private fun Explorar(vm: PesquisaViewModel) {
         Categoria.MelhoresNotas, Categoria.Populares, Categoria.EmCartaz, Categoria.Brevemente
     )
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { TituloSecao("Explorar") }
+        item { TituloSeccao("Explorar") }
         items(categorias) { c -> LinhaCategoria(c.titulo) { vm.abrirCategoria(c) } }
-        item { TituloSecao("Géneros", topo = 24.dp) }
+        item { TituloSeccao("Géneros", topo = 24.dp) }
         item {
             MostrarEstado(generos, vm::carregarGeneros) { lista ->
                 FlowRow(
@@ -170,7 +166,7 @@ private fun Explorar(vm: PesquisaViewModel) {
     }
 }
 @Composable
-private fun TituloSecao(texto: String, topo: Dp = 8.dp) {
+private fun TituloSeccao(texto: String, topo: Dp = 8.dp) {
     Text(
         texto, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = topo, bottom = 12.dp)
@@ -251,8 +247,8 @@ private fun FilmesDaCategoria(vm: PesquisaViewModel, categoria: Categoria, aoAbr
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             items(visiveis) { f -> // ALTERADO: visiveis em vez de lista
-                MovieCard(
-                    f.paraMovie(),
+                CartaoFilme(
+                    f.paraFilme(),
                     onClick = { aoAbrirFilme(f.id) },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -308,7 +304,7 @@ private fun LinhaFilme(r: ResultadoMultiApi, aoClicar: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
-            model = Constants.poster(r.posterPath),
+            model = Constantes.poster(r.posterPath),
             contentDescription = r.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -334,7 +330,7 @@ private fun LinhaPessoa(r: ResultadoMultiApi) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(56.dp).clip(CircleShape).background(Cores.PainelClaro), contentAlignment = Alignment.Center) {
-            val foto = Constants.perfil(r.profilePath)
+            val foto = Constantes.perfil(r.profilePath)
             if (foto != null) {
                 AsyncImage(
                     model = foto, contentDescription = r.name,

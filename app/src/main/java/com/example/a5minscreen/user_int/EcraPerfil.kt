@@ -43,19 +43,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.example.a5minscreen.data.Constants
+import com.example.a5minscreen.data.Constantes
 import com.example.a5minscreen.data.OrdemVistos
 import com.example.a5minscreen.data.VistoComFilme
-import com.example.a5minscreen.viewmodel.AuthViewModel
+import com.example.a5minscreen.viewmodel.AutenticacaoViewModel
 import com.example.a5minscreen.viewmodel.BibliotecaViewModel
 import com.example.a5minscreen.viewmodel.UtilizadorUi
 
 // PERFIL: cabeçalho com números + 3 separadores (Diário, Watchlist, Gostos)
 @Composable
-fun ProfileScreen(
+fun EcraPerfil(
     biblioteca: BibliotecaViewModel = viewModel(),
     aoAbrirFilme: (Int) -> Unit = {},
-    auth: AuthViewModel = viewModel()
+    auth: AutenticacaoViewModel = viewModel()
 ) {
     // sem sessão iniciada, o Perfil mostra o ecrã de entrar / criar conta
     val utilizador by auth.utilizador.collectAsState()
@@ -181,7 +181,7 @@ private fun LinhaDiario(v: VistoComFilme, aoAbrir: (Int) -> Unit) {
             Text(formatarData(v.visto.data, "MMM").uppercase(), color = Cores.TextoSuave, fontSize = 11.sp)
         }
         AsyncImage(
-            model = Constants.poster(v.filme.posterPath),
+            model = Constantes.poster(v.filme.posterPath),
             contentDescription = v.filme.titulo,
             contentScale = ContentScale.Crop,
             modifier = Modifier.width(48.dp)

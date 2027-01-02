@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.example.a5minscreen.data.FilmeDetalheApi
 import com.example.a5minscreen.data.TIPO_GOSTO
 import com.example.a5minscreen.data.TIPO_WATCHLIST
-import com.example.a5minscreen.data.paraEntity
+import com.example.a5minscreen.data.paraEntidade
 import com.example.a5minscreen.viewmodel.BibliotecaViewModel
 
 // Painel do Detalhe: botões Visto / Gosto / Watchlist + classificação por estrelas (com meias estrelas)
@@ -53,7 +53,7 @@ fun PainelAcoes(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
         return
     }
 
-    val filme = remember(d.id) { d.paraEntity() }
+    val filme = remember(d.id) { d.paraEntidade() }
     val fluxoGosto = remember(d.id) { biblioteca.existeFavorito(d.id, TIPO_GOSTO) }
     val fluxoWatch = remember(d.id) { biblioteca.existeFavorito(d.id, TIPO_WATCHLIST) }
     val fluxoVisto = remember(d.id) { biblioteca.visto(d.id) }

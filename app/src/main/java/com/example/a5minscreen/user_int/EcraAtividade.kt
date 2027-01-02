@@ -38,13 +38,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.a5minscreen.data.Atividade
-import com.example.a5minscreen.data.Constants
+import com.example.a5minscreen.data.Constantes
 import com.example.a5minscreen.data.TipoAtividade
 import com.example.a5minscreen.viewmodel.BibliotecaViewModel
 
 // ATIVIDADE: tudo o que fizeste, numa lista vertical, do mais recente para o mais antigo
 @Composable
-fun ActivityScreen(
+fun EcraAtividade(
     biblioteca: BibliotecaViewModel = viewModel(),
     aoAbrirFilme: (Int) -> Unit = {}
 ) {
@@ -92,7 +92,7 @@ private fun ItemAtividade(a: Atividade, aoAbrir: (Int) -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
-            model = Constants.poster(a.filme.posterPath),
+            model = Constantes.poster(a.filme.posterPath),
             contentDescription = a.filme.titulo, contentScale = ContentScale.Crop,
             modifier = Modifier
                 .width(52.dp)

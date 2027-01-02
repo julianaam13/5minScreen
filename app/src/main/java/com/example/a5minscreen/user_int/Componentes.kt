@@ -46,8 +46,8 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.a5minscreen.data.Estado
 import com.example.a5minscreen.data.FilmeEntity
-import com.example.a5minscreen.data.Movie
-import com.example.a5minscreen.data.paraMovie
+import com.example.a5minscreen.data.Filme
+import com.example.a5minscreen.data.paraFilme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -71,7 +71,7 @@ fun GradeFilmes(filmes: List<FilmeEntity>, aoAbrir: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         items(filmes) { f ->
-            MovieCard(f.paraMovie(), onClick = { aoAbrir(f.id) }, modifier = Modifier.fillMaxWidth())
+            CartaoFilme(f.paraFilme(), onClick = { aoAbrir(f.id) }, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -142,8 +142,8 @@ private fun EstrelaMeia(fracao: Float, tamanho: Dp, aoTocar: ((Boolean) -> Unit)
 
 // CARTAZ DE FILME
 @Composable
-fun MovieCard(
-    movie: Movie,
+fun CartaoFilme(
+    filme: Filme,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
@@ -152,8 +152,8 @@ fun MovieCard(
     ) {
 
         AsyncImage(
-            model = movie.posterUrl,
-            contentDescription = movie.title,
+            model = filme.posterUrl,
+            contentDescription = filme.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
@@ -165,7 +165,7 @@ fun MovieCard(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = movie.title,
+            text = filme.title,
             color = Color.White,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
@@ -175,7 +175,7 @@ fun MovieCard(
         )
 
         Text(
-            text = "★ ${movie.rating}",
+            text = "★ ${filme.rating}",
             color = Cores.Estrela,
             fontSize = 12.sp,
             modifier = Modifier.padding(top = 4.dp)

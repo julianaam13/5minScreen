@@ -160,13 +160,13 @@ abstract class AppDatabase : RoomDatabase() {
 }
 
 // ===================== Conversões entre modelos =====================
-fun FilmeDetalheApi.paraEntity() = FilmeEntity(
+fun FilmeDetalheApi.paraEntidade() = FilmeEntity(
     id, title, overview, posterPath, backdropPath, releaseDate, voteAverage
 )
 
-fun FilmeEntity.paraMovie() = Movie(
+fun FilmeEntity.paraFilme() = Filme(
     id = id,
     title = titulo,
-    posterUrl = Constants.poster(posterPath) ?: "",
+    posterUrl = Constantes.poster(posterPath) ?: "",
     rating = notaTmdb?.takeIf { it > 0 }?.let { "%.1f".format(it) } ?: "Sem avaliações"
 )

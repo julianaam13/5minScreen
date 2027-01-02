@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.example.a5minscreen.data.Constants
+import com.example.a5minscreen.data.Constantes
 import com.example.a5minscreen.data.Estado
 import com.example.a5minscreen.data.FilmeDetalheApi
 import com.example.a5minscreen.data.PlataformaApi
@@ -62,7 +62,7 @@ import com.example.a5minscreen.viewmodel.DetalheViewModel
 // nota, sinopse, géneros e elenco
 
 @Composable
-fun DetalheScreen(
+fun EcraDetalhe(
     filmeId: Int, // chega pela rota (detalhe/{filmeId})
     aoVoltar: () -> Unit,
     biblioteca: BibliotecaViewModel = viewModel(),  // os dados guardados no Room
@@ -185,7 +185,7 @@ private fun ConteudoDetalhe(
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
         ) {
-            val fundo = Constants.fundo(d.backdropPath)
+            val fundo = Constantes.fundo(d.backdropPath)
 
             if (fundo != null) {
                 AsyncImage(
@@ -217,7 +217,7 @@ private fun ConteudoDetalhe(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             AsyncImage(
-                model = Constants.poster(d.posterPath),
+                model = Constantes.poster(d.posterPath),
                 contentDescription = d.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -380,7 +380,7 @@ private fun ConteudoDetalhe(
                                 .background(Cores.PainelClaro),
                             contentAlignment = Alignment.Center
                         ) {
-                            val foto = Constants.perfil(p.profilePath)
+                            val foto = Constantes.perfil(p.profilePath)
 
                             if (foto != null) {
                                 AsyncImage(
@@ -422,7 +422,7 @@ private fun ConteudoDetalhe(
             }
         }
         // média da comunidade, formulário e críticas dos outros utilizadores
-        SecaoComunidade(d, biblioteca)
+        SeccaoComunidade(d, biblioteca)
     }
 }
 
@@ -462,7 +462,7 @@ private fun LinhaPlataformas(titulo: String, lista: List<PlataformaApi>) {
     ) {
         items(lista) { p ->
             AsyncImage(
-                model = Constants.logo(p.logoPath),
+                model = Constantes.logo(p.logoPath),
                 contentDescription = p.nome,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

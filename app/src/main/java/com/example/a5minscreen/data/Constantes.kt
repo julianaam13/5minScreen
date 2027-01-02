@@ -4,7 +4,7 @@ import com.example.a5minscreen.BuildConfig
 
 // Constantes da app: endereço da API, chave e construção dos URLs das imagens
 
-object Constants {
+object Constantes {
     const val BASE_URL = "https://api.themoviedb.org/3/"      // endereço base da TMDB (termina sempre em "/")
     const val API_KEY = BuildConfig.TMDB_API_KEY
     const val IDIOMA = "pt-PT"

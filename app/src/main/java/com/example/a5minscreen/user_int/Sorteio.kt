@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.a5minscreen.data.Constants
+import com.example.a5minscreen.data.Constantes
 import com.example.a5minscreen.data.FilmeEntity
 
 // SORTEIO DA WATCHLIST: um botão que escolhe um filme ao acaso da lista e mostra-o numa janela.
@@ -52,7 +52,7 @@ fun BotaoSorteio(filmes: List<FilmeEntity>, aoAbrir: (Int) -> Unit) {
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     AsyncImage(
-                        model = Constants.poster(filme.posterPath),
+                        model = Constantes.poster(filme.posterPath),
                         contentDescription = filme.titulo,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier

@@ -12,7 +12,7 @@ import java.io.IOException
 fun mensagemDeErro(e: Exception): String = when (e) {
     is HttpException ->
         if (e.code() == 401)
-            "API key inválida (401). Confirma a Constants.API_KEY."
+            "API key inválida (401). Confirma a Constantes.API_KEY."
         else
             "Erro do servidor (${e.code()})."
 

@@ -3,6 +3,8 @@ package com.example.a5minscreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.BottomNavigation
@@ -26,16 +28,16 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.a5minscreen.data.TmdbApi
-import com.example.a5minscreen.navigation.Destination
+import com.example.a5minscreen.navigation.Destino
 import com.example.a5minscreen.navigation.ROTA_DETALHE
 import com.example.a5minscreen.navigation.rotaDetalhe
 import com.example.a5minscreen.ui.theme._5minScreenTheme
-import com.example.a5minscreen.user_int.ActivityScreen
+import com.example.a5minscreen.user_int.EcraAtividade
 import com.example.a5minscreen.user_int.Cores
-import com.example.a5minscreen.user_int.DetalheScreen
-import com.example.a5minscreen.user_int.HomeScreen
-import com.example.a5minscreen.user_int.ProfileScreen
-import com.example.a5minscreen.user_int.SearchScreen
+import com.example.a5minscreen.user_int.EcraDetalhe
+import com.example.a5minscreen.user_int.EcraHome
+import com.example.a5minscreen.user_int.EcraPerfil
+import com.example.a5minscreen.user_int.EcraPesquisa
 import com.example.a5minscreen.viewmodel.HomeViewModel
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
@@ -59,38 +61,40 @@ fun MainProgram() {
 
     Scaffold(
         bottomBar = {
-            BottomNavigationBar(navController, Destination.toList)
+            BarraNavegacao(navController, Destino.toList)
         }
     ) { padding ->
         Box(Modifier.padding(padding)) {
-            AppNavigation(navController, homeVm)
+            NavegacaoApp(navController, homeVm)
         }
     }
 }
 
 @Composable
-fun AppNavigation(navController: NavHostController, homeVm: HomeViewModel) {
+fun NavegacaoApp(navController: NavHostController, homeVm: HomeViewModel) {
     NavHost(
         navController = navController,
-        startDestination = Destination.Home.route
+        startDestination = Destino.Home.route,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None }
     ) {
-        composable(Destination.Home.route) {
-            HomeScreen(
+        composable(Destino.Home.route) {
+            EcraHome(
                 vm = homeVm,
                 aoAbrirFilme = { id ->
                     navController.navigate(rotaDetalhe(id))
                 })
         }
 
-        composable(Destination.Search.route) {
-            SearchScreen(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
+        composable(Destino.Pesquisa.route) {
+            EcraPesquisa(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
         }
 
-        composable(Destination.Activity.route) {
-            ActivityScreen(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
+        composable(Destino.Atividade.route) {
+            EcraAtividade(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
         }
-        composable(Destination.Profile.route) {
-            ProfileScreen(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
+        composable(Destino.Perfil.route) {
+            EcraPerfil(aoAbrirFilme = { id -> navController.navigate(rotaDetalhe(id)) })
         }
 
         // Ecrã de detalhe
@@ -102,7 +106,7 @@ fun AppNavigation(navController: NavHostController, homeVm: HomeViewModel) {
                 }
             )
         ) { entrada ->
-            DetalheScreen(
+            EcraDetalhe(
                 filmeId = entrada.arguments?.getInt("filmeId") ?: 0,
                 aoVoltar = {
                     navController.popBackStack()
@@ -113,7 +117,7 @@ fun AppNavigation(navController: NavHostController, homeVm: HomeViewModel) {
 }
 
 @Composable
-fun BottomNavigationBar(navController: NavController, appItems: List<Destination>) {
+fun BarraNavegacao(navController: NavController, appItems: List<Destino>) {
     BottomNavigation(backgroundColor = Cores.Fundo, contentColor = Color.White) {
         val backStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute =
@@ -143,8 +147,8 @@ fun BottomNavigationBar(navController: NavController, appItems: List<Destination
                     navController.navigate(item.route) {
                         // volta até à Home e apaga tudo o que estava por cima (detalhe, pesquisa...).
                         // Se tocas na Home, apaga também a própria Home e cria-a de novo ("como nova").
-                        popUpTo(Destination.Home.route) {
-                            inclusive = item.route == Destination.Home.route
+                        popUpTo(Destino.Home.route) {
+                            inclusive = item.route == Destino.Home.route
                         }
                     }
                 }

@@ -67,8 +67,8 @@ object TmdbApi {
             .cache(pastaCache?.let { Cache(File(it, "http_tmdb"), 10L * 1024 * 1024) })
             .addInterceptor { chain ->                         // interceptor: mexe em TODOS os pedidos antes de saírem
                 val url = chain.request().url.newBuilder()
-                    .addQueryParameter("api_key", Constants.API_KEY)   // acrescenta ?api_key=...
-                    .addQueryParameter("language", Constants.IDIOMA)   // acrescenta &language=pt-PT
+                    .addQueryParameter("api_key", Constantes.API_KEY)   // acrescenta ?api_key=...
+                    .addQueryParameter("language", Constantes.IDIOMA)   // acrescenta &language=pt-PT
                     .addQueryParameter("region", "PT")                 // acrescenta region=PT
                     .build()
                 chain.proceed(chain.request().newBuilder().url(url).build())
@@ -83,7 +83,7 @@ object TmdbApi {
             .build()
 
         Retrofit.Builder()
-            .baseUrl(Constants.BASE_URL)                          // endereço base
+            .baseUrl(Constantes.BASE_URL)                          // endereço base
             .client(cliente)                                      // usa o cliente com o interceptor
             .addConverterFactory(GsonConverterFactory.create())   // converte JSON -> classes Kotlin
             .build()

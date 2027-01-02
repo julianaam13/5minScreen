@@ -42,16 +42,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a5minscreen.data.FilmeDetalheApi
-import com.example.a5minscreen.viewmodel.AuthViewModel
+import com.example.a5minscreen.viewmodel.AutenticacaoViewModel
 import com.example.a5minscreen.viewmodel.BibliotecaViewModel
 import com.example.a5minscreen.viewmodel.Critica
 import com.example.a5minscreen.viewmodel.CriticasViewModel
 
 // SECÇÃO "COMUNIDADE" do Detalhe: média, formulário (só quando faz falta) e críticas.
 @Composable
-fun SecaoComunidade(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
+fun SeccaoComunidade(d: FilmeDetalheApi, biblioteca: BibliotecaViewModel) {
     val criticasVm: CriticasViewModel = viewModel()
-    val auth: AuthViewModel = viewModel()
+    val auth: AutenticacaoViewModel = viewModel()
     val utilizador by auth.utilizador.collectAsState()
     val estado by criticasVm.criticas.collectAsState()
     val aPublicar by criticasVm.aPublicar.collectAsState()

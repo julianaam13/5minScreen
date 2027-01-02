@@ -32,12 +32,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a5minscreen.data.Estado
 import com.example.a5minscreen.data.FilmeApi
-import com.example.a5minscreen.data.paraMovie
+import com.example.a5minscreen.data.paraFilme
 import com.example.a5minscreen.viewmodel.HomeViewModel
 
 // HOME SCREEN
 @Composable
-fun HomeScreen(
+fun EcraHome(
     vm: HomeViewModel = viewModel(),
     aoAbrirFilme: (Int) -> Unit = {}
 ) {
@@ -74,7 +74,7 @@ fun HomeScreen(
 
             // As 4 secções (mesmo desenho, só muda o título e a lista)
             items(secoes) { (titulo, estado) ->
-                MovieSection(
+                SeccaoFilmes(
                     title = titulo,
                     estado = estado,
                     aoTentarDeNovo = vm::recarregar,
@@ -87,7 +87,7 @@ fun HomeScreen(
 
 // SECÇÃO DE FILMES
 @Composable
-fun MovieSection(
+fun SeccaoFilmes(
     title: String,
     estado: Estado<List<FilmeApi>>,
     aoTentarDeNovo: () -> Unit,
@@ -142,8 +142,8 @@ fun MovieSection(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(estado.dados) { filme ->
-                    MovieCard(
-                        movie = filme.paraMovie(),
+                    CartaoFilme(
+                        filme = filme.paraFilme(),
                         modifier = Modifier.width(125.dp),
                         onClick = { aoAbrirFilme(filme.id) }
                     )

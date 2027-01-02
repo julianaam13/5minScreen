@@ -102,18 +102,18 @@ data class PlataformasResponse(val results: Map<String, PlataformasPais>?)
 
 // ===== Modelo que a interface usa para desenhar um filme =====
 // (vive na camada data: os dados NÃO devem importar nada do ecrã)
-data class Movie(
+data class Filme(
     val id: Int,
     val title: String,
     val posterUrl: String,
     val rating: String
 )
 
-// Converte o filme da API (FilmeApi) no modelo da interface (Movie)
-fun FilmeApi.paraMovie() = Movie(
+// Converte o filme da API (FilmeApi) no modelo da interface (Filme)
+fun FilmeApi.paraFilme() = Filme(
     id = id,
     title = title,
-    posterUrl = Constants.poster(posterPath) ?: "",
+    posterUrl = Constantes.poster(posterPath) ?: "",
     rating = voteAverage
         ?.takeIf { it > 0 }
         ?.let { "%.1f".format(it) }

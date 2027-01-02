@@ -45,7 +45,7 @@ class CriticasViewModel : ViewModel() {
                 criticas.value = Estado.Ok(lista)
             }
             override fun onCancelled(error: DatabaseError) {
-                criticas.value = Estado.Erro(mensagemDeErroBD(error)) // ErrorHandler.kt
+                criticas.value = Estado.Erro(mensagemDeErroBD(error)) // Erros.kt
             }
         }
         ref.addValueEventListener(ouvinte)
